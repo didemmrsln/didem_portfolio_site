@@ -202,8 +202,8 @@ export const BootcampCategoryModal: React.FC<BootcampCategoryModalProps> = ({
                   )}
 
                   {/* Featured Project Deliverables / Links or Placeholder */}
-                  <div className="pt-4 border-t border-[#201D1A] space-y-3">
-                    {featured.links && featured.links.length > 0 ? (
+                  <div className="empty:hidden pt-4 border-t border-[#201D1A] space-y-3">
+                    {featured.links && featured.links.length > 0 && (
                       <div className="space-y-2.5">
                         <span className="text-[11px] font-mono-code text-[#8E867E] uppercase tracking-wider block">
                           Associated Deliverables & Sources (PDF / Code)
@@ -272,21 +272,6 @@ export const BootcampCategoryModal: React.FC<BootcampCategoryModalProps> = ({
                             );
                           })}
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between">
-                        <a
-                          href="#"
-                          onClick={(e) => e.preventDefault()}
-                          className="inline-flex items-center space-x-1.5 text-xs font-mono-code text-[#B8976C] hover:text-[#EDE8E1] transition-colors"
-                          title="Project artifact in preparation"
-                        >
-                          <span>View Project</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#C8442C] group-hover:translate-x-0.5 transition-transform" />
-                        </a>
-                        <span className="text-[10px] font-mono-code text-[#6E665E]">
-                          Notebook / Artifact
-                        </span>
                       </div>
                     )}
                   </div>

@@ -5,13 +5,13 @@ import { AboutSection } from './components/AboutSection';
 import { TechnicalSkillsSection } from './components/TechnicalSkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { BootcampSection } from './components/BootcampSection';
+import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { SectionDivider } from './components/SectionDivider';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { BootcampCategoryModal } from './components/BootcampCategoryModal';
 import { FadeInSection } from './components/FadeInSection';
-import { AudioPlayer } from './components/AudioPlayer';
 import { FeaturedProject, BootcampCategory } from './types';
 
 export default function App() {
@@ -117,7 +117,14 @@ export default function App() {
 
         <SectionDivider />
 
-        {/* 5. Contact: Inquiries & Direct Outreach */}
+        {/* 5. Certifications & Credentials */}
+        <FadeInSection threshold={0.08} delay={80}>
+          <CertificationsSection />
+        </FadeInSection>
+
+        <SectionDivider />
+
+        {/* 6. Contact: Inquiries & Direct Outreach */}
         <FadeInSection threshold={0.08} delay={80}>
           <ContactSection />
         </FadeInSection>
@@ -127,9 +134,6 @@ export default function App() {
       <FadeInSection threshold={0.05} delay={50} direction="none">
         <Footer />
       </FadeInSection>
-
-      {/* Floating Atelier Audio Player */}
-      <AudioPlayer />
 
       {/* Project Modal */}
       <ProjectModal

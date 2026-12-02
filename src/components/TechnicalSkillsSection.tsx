@@ -44,6 +44,16 @@ const SKILL_CATEGORIES: SkillCategory[] = [
       'Classification',
     ],
   },
+  {
+    number: '05',
+    title: 'AI-Assisted Engineering & Automation',
+    skills: [
+      'Claude Code / Claude Cowork (agentic workflows, custom skill authoring)',
+      'Google AI Studio (iterative product development — this portfolio site itself)',
+      'RAG Pipeline Development (ChromaDB, LangChain/LlamaIndex)',
+      'Workflow & Agent Design Automation',
+    ],
+  },
 ];
 
 interface TechnicalSkillsSectionProps {
@@ -112,7 +122,7 @@ export const TechnicalSkillsSection: React.FC<TechnicalSkillsSectionProps> = ({
 
         {/* 4-Column Minimalist Typography Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
-          {SKILL_CATEGORIES.map((category) => (
+          {SKILL_CATEGORIES.filter((c) => c.number !== '05').map((category) => (
             <div
               key={category.number}
               id={`skills-col-${category.number}`}
@@ -166,6 +176,46 @@ export const TechnicalSkillsSection: React.FC<TechnicalSkillsSectionProps> = ({
             </div>
           ))}
         </div>
+
+        {(() => {
+          const aiCategory = SKILL_CATEGORIES.find((c) => c.number === '05');
+          if (!aiCategory) return null;
+          return (
+            <div className="mt-12 md:mt-16 pt-10 border-t border-[#262220]">
+              <h3 className="font-display text-2xl sm:text-3xl text-[#EDE8E1] leading-snug mb-6 text-center">
+                {aiCategory.title}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-3xl mx-auto">
+                {aiCategory.skills.map((skill, idx) => {
+                  const isSelected = selectedSkill === skill;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSkillClick(skill)}
+                      aria-pressed={isSelected}
+                      className={`w-full text-left px-4 py-2.5 rounded-sm text-sm font-sans leading-relaxed flex items-center space-x-2.5 transition-all duration-300 cursor-pointer border ${
+                        isSelected
+                          ? 'bg-[#221816] border-[#C8442C]/80 text-[#EDE8E1] shadow-[0_0_14px_rgba(200,68,44,0.18)]'
+                          : 'bg-transparent border-[#2C2724] hover:bg-[#1E1C1A] hover:border-[#3A342F] text-[#9E968D] hover:text-[#EDE8E1]'
+                      }`}
+                    >
+                      <span className={`font-mono-code select-none text-xs ${isSelected ? 'text-[#C8442C] scale-125' : 'text-[#C8442C]'}`}>
+                        •
+                      </span>
+                      <span>{skill}</span>
+                      {isSelected && (
+                        <span className="text-[10px] font-mono-code text-[#14110F] bg-[#B8976C] font-semibold px-2 py-0.5 rounded-sm uppercase tracking-wider">
+                          Active
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </section>
   );

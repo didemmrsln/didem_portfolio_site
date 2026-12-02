@@ -1,8 +1,8 @@
 import React from 'react';
-import { BOOTCAMP_PROJECTS } from '../data/portfolioData';
+import { BOOTCAMP_PROJECTS, WORKINTECH_CERTIFICATE } from '../data/portfolioData';
 import { BootcampCategory } from '../types';
 import { useCountUp } from '../hooks/useCountUp';
-import { Terminal, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Terminal, CheckCircle2, ArrowRight, Award } from 'lucide-react';
 
 interface BootcampCardProps {
   category: BootcampCategory;
@@ -113,9 +113,20 @@ export const BootcampSection: React.FC<BootcampSectionProps> = ({ onSelectCatego
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 px-3 py-1.5 bg-[#181615] border border-[#2B2724] text-xs font-mono-code text-[#8E867E] rounded-sm self-start md:self-auto">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B8976C]" />
-            <span>{BOOTCAMP_PROJECTS.length} Focus Tracks ({totalCompletedProjects} Completed Projects)</span>
+          <div className="flex flex-col items-start md:items-end space-y-2 self-start md:self-auto">
+            <div className="flex items-center space-x-2 px-3 py-1.5 bg-[#181615] border border-[#2B2724] text-xs font-mono-code text-[#8E867E] rounded-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B8976C]" />
+              <span>{BOOTCAMP_PROJECTS.length} Focus Tracks ({totalCompletedProjects} Completed Projects)</span>
+            </div>
+            <a
+              href={WORKINTECH_CERTIFICATE.verificationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-2 px-3 py-1.5 bg-[#181615] border border-[#2B2724] hover:border-[#B8976C] text-xs font-mono-code text-[#B8976C] hover:text-[#EDE8E1] rounded-sm transition-colors duration-300"
+            >
+              <Award className="w-3.5 h-3.5" />
+              <span>{WORKINTECH_CERTIFICATE.label} — Verified</span>
+            </a>
           </div>
         </div>
 

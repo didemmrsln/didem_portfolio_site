@@ -146,134 +146,62 @@ export const MOMA_LOST_POTENTIAL_TOP10: LostPotentialArtist[] = [
   { name: 'Felix Gonzalez-Torres', lostPotential: 16.0, lifespan: '1957–1996 (Age 38)' },
 ];
 
-export const DOSE_OVERVIEW = {
-  title: 'Dose of Reality',
-  subtitle: 'Overlap Deceives, Exceedance Is Real',
-  author: 'Didem Arslan Yenihayat',
-  bootcamp: 'Workintech Data Science Bootcamp — Capstone Project #2',
-  totalObservations: 46388,
-  cycles: 10,
-  yearsSpan: '1999–2023 (24 years)',
-  ingredientsExamined: 6,
-  methodologyStack: 'BigQuery + dbt (ELT) + Python (pandas, svy design-based statistics)',
-  tests: 'Design-based t-tests, Kruskal-Wallis rank tests, one-sample proportion tests (svy)',
+export const WORKINTECH_CERTIFICATE = {
+  label: 'Workintech Data Analyst Certificate',
+  issuer: 'Workintech',
+  verificationUrl: 'https://certopus.com/c/4be71fb9ea2947689d58a3730ab895e4',
 };
 
-export const DOSE_GENDER_COMPARISON = {
-  unweighted: { female: 44.7, male: 35.1 },
-  weighted: { female: 44.2, male: 34.3 },
-  overlapTest: { statistic: 't = −13.76', df: 177, pValue: 'p < 0.0001' },
-  exceedanceTest: { statistic: 't = −9.25', pValue: 'p < 0.0001' },
-  note: "Applying NHANES's official survey weighting held the result almost unchanged — it confirmed the unweighted finding rather than reversing it. The gender gap in UL exceedance has widened systematically since 2017, driven by women's rising multi-product (overlap) behavior."
-};
-
-export const DOSE_INGREDIENT_MECHANISM = [
-  { ingredient: 'Vitamin D', mechanism: 'Overlap-Driven', overlapDrivenPct: 20.6, singleProductPct: 6.9, note: 'By 2021–2023, 20.6% of the population exceeded UL via overlap vs. 6.9% via a single product — risk is overwhelmingly overlap-driven, and this gap has widened every cycle since 2007–2008.' },
-  { ingredient: 'Iron', mechanism: 'Single-Product-Driven', overlapDrivenPct: 5.2, singleProductPct: 11.9, note: 'Single-product exceedance (11.9%) more than doubles overlap-driven exceedance (5.2%) in 2021–2023; single-product risk peaked at 15.3% in 2017–2020 before receding.' },
-  { ingredient: 'Niacin', mechanism: 'Single-Product-Driven (Declining)', overlapDrivenPct: 6.2, singleProductPct: 5.5, note: "The 24-year decline in Niacin exceedance is driven almost entirely by the single-product component, which fell from 14.1% (1999–2002) to 5.5% (2021–2023), while the overlap-driven share stayed roughly flat (6–8%) throughout." },
-  { ingredient: 'Zinc', mechanism: 'Overlap-Driven (Recent Shift)', overlapDrivenPct: 5.9, singleProductPct: 3.6, note: 'Both components were flat and low for two decades; the 2021–2023 spike is disproportionately overlap-driven (5.9% vs. 3.6% single-product) — a new pattern, not an extension of a prior trend.' },
-  { ingredient: 'Magnesium', mechanism: 'Mixed, Slightly Overlap-Leaning', overlapDrivenPct: 7.5, singleProductPct: 6.4, note: 'The two sources track closely across all 24 years and rise together; by 2021–2023 overlap (7.5%) is only modestly ahead of single-product (6.4%).' },
-  { ingredient: 'Vitamin A', mechanism: 'Mixed, Both Declining', overlapDrivenPct: 1.1, singleProductPct: 0.9, note: 'Both sources are low and falling in parallel (from ~3% each in 1999–2002 to ~1% each in 2021–2023) — the only ingredient where population-wide exceedance risk is receding on both fronts.' },
+export const CERTIFICATES = [
+  {
+    title: 'Data Scientist AI (960-hour program)',
+    issuer: 'Workintech',
+    pdfUrl: '/Certificate_Workintech_Data_Scientist_AI.pdf',
+    verifyUrl: 'https://certopus.com/c/a0c43d2c27ef444c9b0a3d3c0a9831a2',
+  },
+  {
+    title: 'Data Analyst (432-hour program)',
+    issuer: 'Workintech',
+    pdfUrl: '/Certificate_Workintech_Data_Analyst.pdf',
+    verifyUrl: 'https://certopus.com/c/4be71fb9ea2947689d58a3730ab895e4',
+  },
+  {
+    title: 'Claude 101',
+    issuer: 'Anthropic',
+    pdfUrl: '/Certificate_Claude_101.pdf',
+    verifyUrl: 'https://verify.skilljar.com/c/rsr7ykg4ain8',
+  },
+  {
+    title: 'Claude Code 101',
+    issuer: 'Anthropic',
+    pdfUrl: '/Certificate_Claude_Code_101.pdf',
+    verifyUrl: 'https://verify.skilljar.com/c/a6xeexg3v74u',
+  },
+  {
+    title: 'AI for Research and Insights',
+    issuer: 'Google, via Coursera',
+    pdfUrl: '/Certificate_Google_AI_for_Research_and_Insights.pdf',
+    verifyUrl: 'https://coursera.org/verify/FMK3KZP10AH7',
+  },
+  {
+    title: 'Google AI Essentials',
+    issuer: 'Google, via Coursera — 5-course Specialization',
+    pdfUrl: '/Certificate_Google_AI_Essentials.pdf',
+    verifyUrl: 'https://coursera.org/verify/specialization/POHW1O79N1L4',
+  },
+  {
+    title: 'Intro to Generative AI Course',
+    issuer: 'Codecademy',
+    pdfUrl: '/Certificate_Codecademy_Intro_to_Generative_AI.pdf',
+    verifyUrl: 'https://www.codecademy.com/profiles/didemmrsln/certificates/28ccb695c353465a8785a036ad32d3b9',
+  },
+  {
+    title: 'Learn SQL Course',
+    issuer: 'Codecademy',
+    pdfUrl: '/Certificate_Codecademy_Learn_SQL.pdf',
+    verifyUrl: 'https://www.codecademy.com/profiles/didemmrsln/certificates/042a4e5884e3eb6ea1f2a12be6abb851',
+  },
 ];
-
-export const DOSE_INGREDIENT_COUNTERFACTUAL = {
-  overlap: {
-    'Vitamin D': { projected: 27.7, actual: 31.3, diff: 3.6 },
-    'Iron':      { projected: 6.4,  actual: 10.7, diff: 4.3 },
-    'Magnesium': { projected: 15.3, actual: 17.7, diff: 2.4 },
-    'Niacin':    { projected: 8.6,  actual: 9.6,  diff: 1.0 },
-    'Zinc':      { projected: 7.5,  actual: 15.5, diff: 8.0 },
-    'Vitamin A': { projected: 7.0,  actual: 5.8,  diff: -1.2 }
-  },
-  exceedance: {
-    'Vitamin D': { projected: 21.3, actual: 27.5, diff: 6.2 },
-    'Iron':      { projected: 17.7, actual: 17.1, diff: -0.6 },
-    'Magnesium': { projected: 12.4, actual: 13.9, diff: 1.5 },
-    'Niacin':    { projected: 16.1, actual: 11.7, diff: -4.4 },
-    'Zinc':      { projected: 3.9,  actual: 9.4,  diff: 5.5 },
-    'Vitamin A': { projected: 2.4,  actual: 1.9,  diff: -0.5 }
-  }
-};
-
-export const DOSE_PANDEMIC_EFFECT = {
-  actualUsage2021_23: 34.3,
-  usage2017_20: 57.7,
-  deviationPts: -20.9,
-  projectedUsage2021_23Approx: 55.2,
-  projectedNote: "Derived from the reported −20.9 point deviation applied to the actual 34.3% (34.3 + 20.9 ≈ 55.2%) — the report states the deviation directly; this approximate projected figure is a simple back-calculation, not a separately reported value.",
-  vitaminD: { exceedance2021_23: 27.5, baseline: '0.0–0.1% (1999–2006)' },
-  zinc: { exceedance2021_23: 9.4, baseline: '3–4% (flat for 20+ years)' },
-  overallSourceOfExceedance: { overlap: 64.2, singleProduct: 35.8, test: 't = 21.37, p < 0.0001 (one-sample test vs. 50%)' }
-};
-
-export const DOSE_CYCLE_ORDER = [
-  '1999-2002', '2003-2004', '2005-2006', '2007-2008', '2009-2010',
-  '2011-2012', '2013-2014', '2015-2016', '2017-2020', '2021-2023'
-];
-
-export const DOSE_COHORT_TRENDS = {
-  sourceNote: "Survey-weighted design-based percentages computed directly from the author's BigQuery/dbt analysis pipeline (mean across the six focus ingredients: Vitamin D, Iron, Magnesium, Niacin, Zinc, Vitamin A).",
-  gender: {
-    overlap: {
-      'Female': [9.6, 9.6, 10.5, 11.0, 9.2, 11.5, 10.8, 13.6, 13.2, 16.9],
-      'Male':   [6.4, 6.5, 6.6, 7.0, 6.0, 7.3, 7.7, 9.9, 9.6, 12.8]
-    },
-    exceedance: {
-      'Female': [7.8, 6.8, 6.5, 7.2, 6.7, 8.2, 10.6, 11.5, 13.6, 15.0],
-      'Male':   [6.2, 6.2, 5.7, 5.2, 5.6, 6.6, 8.9, 9.7, 10.8, 11.7]
-    }
-  },
-  ageGroup: {
-    overlap: {
-      '0-17':  [1.8, 3.7, 3.8, 2.8, 2.6, 2.4, 3.3, 6.0, 3.4, 8.3],
-      '18-34': [6.2, 6.5, 7.1, 9.2, 5.5, 7.0, 7.1, 8.4, 8.3, 10.4],
-      '35-49': [9.7, 9.0, 9.2, 7.9, 6.3, 8.7, 7.6, 11.8, 11.1, 13.1],
-      '50-64': [12.4, 10.3, 11.0, 12.2, 10.6, 12.8, 12.0, 14.5, 13.8, 15.4],
-      '65+':   [10.2, 10.8, 12.4, 13.4, 12.6, 15.7, 14.2, 15.7, 16.0, 20.5]
-    },
-    exceedance: {
-      '0-17':  [1.6, 1.8, 0.8, 1.2, 1.0, 1.7, 3.0, 2.9, 4.2, 4.7],
-      '18-34': [7.4, 6.6, 6.7, 6.7, 5.5, 6.2, 7.1, 9.4, 10.5, 9.2],
-      '35-49': [8.6, 7.5, 6.0, 6.1, 5.5, 7.3, 9.4, 10.3, 13.5, 10.7],
-      '50-64': [9.0, 7.3, 6.8, 6.7, 8.0, 10.2, 11.5, 11.4, 12.8, 16.2],
-      '65+':   [8.0, 8.6, 10.1, 10.7, 10.4, 11.2, 15.6, 15.6, 16.9, 18.2]
-    }
-  },
-  ethnicity: {
-    overlap: {
-      'Mexican American':               [5.5, 6.1, 4.8, 5.9, 6.7, 7.4, 5.6, 8.2, 9.7, 15.6],
-      'Other Hispanic':                 [6.1, 7.6, 7.0, 6.4, 4.6, 8.1, 9.4, 9.4, 10.7, 10.0],
-      'Non-Hispanic White':             [8.9, 8.9, 9.4, 10.2, 8.5, 10.7, 10.0, 13.4, 12.4, 15.7],
-      'Non-Hispanic Black':             [5.2, 5.0, 6.3, 6.2, 5.2, 6.1, 9.0, 7.5, 9.0, 14.3],
-      'Other Race (incl. Multiracial)': [5.9, 4.1, 8.8, 6.5, 6.1, 7.4, 8.5, 10.3, 10.5, 14.5]
-    },
-    exceedance: {
-      'Mexican American':               [5.4, 5.0, 5.6, 4.4, 5.2, 6.1, 6.2, 8.3, 10.0, 10.7],
-      'Other Hispanic':                 [6.6, 4.6, 4.8, 5.9, 5.6, 6.4, 8.8, 9.5, 10.5, 12.5],
-      'Non-Hispanic White':             [7.4, 6.6, 6.3, 6.7, 6.5, 7.8, 10.6, 11.2, 13.2, 13.9],
-      'Non-Hispanic Black':             [5.8, 6.7, 6.9, 5.1, 6.4, 7.4, 9.0, 11.3, 12.1, 14.4],
-      'Other Race (incl. Multiracial)': [6.2, 8.2, 4.6, 4.4, 4.8, 6.7, 8.0, 8.7, 10.4, 12.9]
-    }
-  },
-  ingredient: {
-    overlap: {
-      'Vitamin D':  [11.7, 12.7, 14.0, 16.7, 18.5, 21.5, 21.4, 22.5, 24.1, 31.3],
-      'Iron':       [5.6, 5.0, 6.7, 6.9, 4.5, 5.5, 4.1, 9.1, 5.6, 10.7],
-      'Magnesium':  [10.2, 9.1, 9.6, 11.5, 8.8, 11.3, 11.7, 14.8, 15.1, 17.7],
-      'Niacin':     [7.1, 8.1, 8.3, 7.5, 5.2, 7.9, 7.8, 8.2, 9.4, 9.6],
-      'Zinc':       [9.5, 8.8, 7.7, 8.0, 5.6, 6.7, 6.7, 9.0, 9.2, 15.5],
-      'Vitamin A':  [5.4, 5.9, 6.6, 5.1, 4.4, 5.6, 5.3, 8.5, 6.7, 5.8]
-    },
-    exceedance: {
-      'Vitamin D':  [0.0, 0.0, 0.1, 0.7, 3.0, 6.8, 13.0, 16.0, 18.5, 27.5],
-      'Iron':       [7.2, 6.5, 4.7, 7.2, 8.9, 8.3, 11.6, 14.1, 18.4, 17.1],
-      'Magnesium':  [6.2, 5.8, 4.7, 5.4, 4.1, 5.0, 8.0, 11.7, 13.6, 13.9],
-      'Niacin':     [20.1, 18.6, 19.1, 16.8, 15.3, 18.3, 19.3, 16.4, 16.8, 11.7],
-      'Zinc':       [3.1, 3.4, 3.3, 3.7, 3.2, 3.6, 3.5, 3.3, 4.1, 9.4],
-      'Vitamin A':  [6.2, 4.9, 5.3, 4.2, 3.1, 3.7, 4.1, 3.0, 3.7, 1.9]
-    }
-  }
-};
 
 export const FEATURED_PROJECTS: FeaturedProject[] = [
   {
@@ -360,48 +288,56 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     subtitle: 'Overlap Deceives, Exceedance Is Real',
     status: 'Complete',
     description:
-      "A population-level data study of U.S. dietary supplement use, testing whether taking multiple supplements at once causes nutrient overlap that pushes total intake past official Tolerable Upper Intake Levels (UL). Built on 24 years of CDC NHANES data (1999–2023, 10 survey cycles, 46,388 person-cycle observations) across six commonly-overlapping nutrients, testing gender (H1), age group (H2), ethnicity (H3), and pandemic-era deviation (H4) against design-based statistical significance (svy: t-tests, Kruskal-Wallis rank tests, one-sample proportion tests).",
-    tags: ['NHANES', 'BigQuery', 'dbt', 'Python', 'Design-Based Statistics (svy)', 'Public Health Data'],
+      "A population-level study of U.S. dietary supplement use, 1999–2023. When people take several supplements at once, the same ingredient can appear in more than one product. Using CDC NHANES (63,537 adults, 10 survey blocks) and NIH Tolerable Upper Intake Levels (UL), it measures how often that overlap happens and how often labelled daily doses add up past the UL for five ingredients: vitamin D, iron, magnesium, niacin and zinc. It describes behaviour and trends; it is not health advice.",
+    tags: ['NHANES', 'BigQuery', 'dbt', 'Python', 'Survey-Weighted Statistics', 'Public Health Data'],
     links: [
+      {
+        label: 'Live Dashboard',
+        url: 'https://didemmrsln.github.io/dose-of-reality/research_dashboard.html',
+        type: 'dashboard',
+        format: 'WEB',
+        description: 'Interactive dashboard: trends, overlap and UL exceedance by ingredient and group',
+        isPlaceholder: false,
+      },
+      {
+        label: 'Interactive Presentation',
+        url: 'https://didemmrsln.github.io/dose-of-reality/Dose_of_Reality_Presentation_Interactive.html',
+        type: 'presentation',
+        format: 'WEB',
+        description: 'Interactive web presentation walking through the study data and findings',
+        isPlaceholder: false,
+      },
+      {
+        label: 'Watch Short Video Summary',
+        url: 'https://drive.google.com/file/d/1LqJfdmkwRhOHz_c-tnKxHPVQXlkRjdu1/view?usp=sharing',
+        type: 'video',
+        format: 'VIDEO',
+        description: 'Short video summary of the study',
+        isPlaceholder: false,
+      },
+      {
+        label: 'Watch Full Video Walkthrough',
+        url: 'https://drive.google.com/file/d/1Z5HWV5hL4EWjhWQmNzli-MpTeW8JHVD-/view?usp=sharing',
+        type: 'video',
+        format: 'VIDEO',
+        description: 'Full walkthrough with captions',
+        isPlaceholder: false,
+      },
       {
         label: 'Methodology Report (PDF)',
         url: '/Dose_of_Reality_Report_EN.pdf',
         type: 'report',
         format: 'PDF',
-        description: 'Complete capstone report with methodology, weighting rules, hypothesis tests & limitations',
-        isPlaceholder: false
-      },
-      {
-        label: 'Presentation Slides (PDF)',
-        url: '/Dose_of_Reality_Presentation_EN.pdf',
-        type: 'presentation',
-        format: 'PDF',
-        description: 'Slide deck covering research question, hypotheses, and key findings',
-        isPlaceholder: false
-      },
-      {
-        label: 'View Dashboard (Looker Studio) — Coming Soon',
-        url: '#',
-        type: 'dashboard',
-        format: 'WEB',
-        description: 'Interactive Looker Studio dashboard (link to be added once published)',
-        isPlaceholder: true
-      },
-      {
-        label: 'Watch Video Summary (AI-narrated, NotebookLM)',
-        url: 'https://drive.google.com/file/d/1Q9-42b-Aue8TZS1yXjlc7bWH6I7K32kV/view?usp=share_link',
-        type: 'video',
-        format: 'VIDEO',
-        description: 'AI-narrated video summary generated by Google NotebookLM from source research documents',
-        isPlaceholder: false
+        description: 'Complete capstone report with methodology, survey weighting, and limitations',
+        isPlaceholder: false,
       },
       {
         label: 'View Code (GitHub)',
         url: 'https://github.com/didemmrsln/dose-of-reality',
         type: 'github',
         format: 'CODE',
-        description: 'BigQuery/dbt ELT pipeline and Python svy statistical notebooks',
-        isPlaceholder: false
+        description: 'BigQuery/dbt ELT pipeline and Python survey-weighted analysis notebooks',
+        isPlaceholder: false,
       },
     ],
     layoutSpan: 'hero-gallery',
@@ -409,24 +345,24 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     interactiveAvailable: true,
     keyFindings: [
       {
-        label: 'Study Scope',
-        value: '46,388',
-        subtext: 'Person-cycle observations across 10 NHANES cycles (1999–2023)',
+        label: 'Adults studied',
+        value: '63,537',
+        subtext: 'Across 10 CDC NHANES survey blocks (1999–2023)',
       },
       {
-        label: 'Usage vs. Overlap',
-        value: '34.3%',
-        subtext: '2021–2023 usage rate — down from 57.7% in 2017–2020, even as overlap kept rising',
+        label: 'Any supplement use, 2021–23',
+        value: '60.2%',
+        subtext: 'Up from 52.0% of U.S. adults in 1999–2002',
       },
       {
-        label: 'Exceedance Source',
-        value: '64.2%',
-        subtext: 'of UL exceedance traced to product overlap, not single-product dosage (p<0.0001)',
+        label: 'Above a UL (users)',
+        value: '31.7%',
+        subtext: 'Supplement users above a UL for at least one of the five ingredients',
       },
       {
-        label: 'Strongest Factor',
-        value: 'Age Group',
-        subtext: 'F=584.79, p<0.0001 — stronger predictor than gender or ethnicity',
+        label: 'Above a UL: 1 product vs several',
+        value: '11.2% → 46%',
+        subtext: 'Single-product users vs. multi-product users (2021–23)',
       },
     ],
   },
@@ -495,16 +431,53 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
       'Complex Linear Regression',
       'Troll User Detection',
       'Greenweez Customer Clustering',
-      'Spotify Data Clustering',
+      'PCA Face Recognition (LFW Dataset)',
+      'ECG Heartbeat Risk Classification',
     ],
     featuredProjects: [
       {
         title: 'Troll User Detection — Automated Classification Pipeline',
-        description: 'An end-to-end PyCaret workflow — comparing multiple model families with compare_models, selecting Logistic Regression as the top performer, refining it with tune_model, and evaluating results with plot_model.',
+        description: 'An end-to-end classification pipeline for detecting troll accounts in a social-media moderation dataset — starting with a baseline Logistic Regression model (~72% accuracy) on a stratified train/test split (correcting for a 9:1 class imbalance), then using PyCaret\'s compare_models to benchmark multiple model families, with a Gradient Boosting Classifier emerging as the top performer, refined further via tune_model and evaluated with confusion-matrix and feature-importance plots.',
+        links: [
+          {
+            label: 'View Notebook (Colab)',
+            url: 'https://colab.research.google.com/drive/1xxUV4zltCN4VJaTBrQTae_emJOf0AEkY?usp=drive_link',
+            type: 'notebook',
+            format: 'CODE',
+            description: 'PyCaret classification workflow — compare_models, tune_model, and plot_model',
+            isPlaceholder: false,
+          },
+        ],
       },
       {
-        title: 'Spotify Listener Segmentation — Comparative Clustering',
-        description: 'A comparison of centroid-based (KMeans) and density-based (DBSCAN) clustering to identify listener segments in Spotify data.',
+        title: 'PCA Face Recognition — Dimensionality Reduction as Feature Engineering',
+        description: 'An unsupervised-to-supervised PCA pipeline on the scikit-learn LFW face dataset (1,288 images, 1,850 pixel features) — compressing each image to 150 principal components (a ~12x reduction, preserving the majority of variance) and using the compressed representation as engineered features for an SVC classifier. A StandardScaler → PCA → SVC pipeline was grid-searched over component counts and hyperparameters, with class-imbalance handling (the largest class made up 41% of images, the smallest 5.5%) via SVC\'s class-weight parameter, improving accuracy by roughly 10 points over the unscaled, untuned baseline.',
+        methods: ['Python', 'Scikit-learn', 'PCA', 'SVC', 'GridSearchCV'],
+        links: [
+          {
+            label: 'View Code (GitHub)',
+            url: 'https://github.com/didemmrsln/bootcamp-projects/tree/main/machine-learning/face-recognition-pca',
+            type: 'repo',
+            format: 'CODE',
+            description: 'PCA compression, pipeline construction, and grid search notebook',
+            isPlaceholder: false,
+          },
+        ],
+      },
+      {
+        title: 'ECG Heartbeat Risk Classification — Recall Over Accuracy',
+        description: 'A cardiovascular-risk classification task on ECG heartbeat data, comparing Logistic Regression against a KNN classifier under real-world class imbalance (most patients are healthy). Logistic Regression scored well on raw accuracy but had poor recall — missing many at-risk patients — so KNN was selected instead for materially higher recall on the minority (at-risk) class, evaluated via confusion matrix and classification report before generating a prediction for a new patient.',
+        methods: ['Python', 'Scikit-learn', 'Logistic Regression', 'KNN', 'Confusion Matrix'],
+        links: [
+          {
+            label: 'View Code (GitHub)',
+            url: 'https://github.com/didemmrsln/bootcamp-projects/tree/main/machine-learning/electrocardiograms',
+            type: 'repo',
+            format: 'CODE',
+            description: 'Model comparison, confusion matrix, and classification report notebook',
+            isPlaceholder: false,
+          },
+        ],
       },
     ],
   },
@@ -524,6 +497,7 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
       'Visualization with Plotly',
       'Financial Data Analysis',
       'Olist Data Analysis Project',
+      'Olist Customer Value & Retention Analysis',
     ],
     featuredProjects: [
       {
@@ -545,6 +519,21 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
             type: 'repo',
             format: 'CODE',
             description: 'Notebook and presentation source files',
+            isPlaceholder: false,
+          },
+        ],
+      },
+      {
+        title: 'Sales Without Customers — Olist Customer Value & Retention Analysis',
+        description: 'A customer-analytics study of the Olist marketplace built around a single thesis: with a 3.1% repeat-purchase rate and 1.03 orders per customer, customer lifetime value collapses to average order value — there is no "lifetime" to speak of. Cohort analysis confirms it (0.2% month-1 retention, non-monotonic), and RFM segmentation shows even the "Champion" segment only repeats at 6.4% — the problem is structural, not confined to one segment or product category. A regional delivery-time gap (2.7x between the fastest and slowest states) correlates with a 2x difference in customer loss, flagged explicitly as correlation, not causation.',
+        methods: ['BigQuery', 'RFM Segmentation', 'Cohort Analysis', 'Customer Lifetime Value'],
+        links: [
+          {
+            label: 'Presentation Slides (PDF)',
+            url: '/Olist_Customer_Analysis_EN.pdf',
+            type: 'presentation',
+            format: 'PDF',
+            description: 'Slide deck covering customer value, cohort retention, RFM segmentation, and regional delivery-loss analysis',
             isPlaceholder: false,
           },
         ],
@@ -580,11 +569,11 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
       },
       {
         title: 'Automated ELT Pipeline: Google Sheets to BigQuery',
-        description: 'An automated data pipeline using Fivetran to sync data from Google Sheets into BigQuery, including schema management and sync scheduling.',
+        description: 'A Fivetran-managed bridge between Google Sheets/Drive and BigQuery, syncing finance data into the warehouse with automated scheduling.',
       },
       {
-        title: 'Geocoding & REST API Integration',
-        description: 'Working with REST APIs and the Mapbox geocoding service — sending requests, handling authentication and query parameters, and parsing geographic data.',
+        title: 'REST API Integration — Insomnia, Mapbox, NewsAPI & Massive',
+        description: 'REST API integration work using Insomnia across Mapbox, NewsAPI, and Massive — covering geocoding, authenticated queries, and parameterized requests.',
       },
     ],
   },
@@ -605,11 +594,27 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
       'Power BI Sales Analysis with DAX Time Intelligence',
       'Returns & Sales Analysis with Looker Studio',
       'TechShop Analysis with Drill-down & Breakdown (Looker Studio)',
+      'Airbnb Listing Analytics — Looker Studio Dashboard',
     ],
     featuredProjects: [
       {
         title: '1 - Power BI ile E-ticaret Veri Analizi ve İçgörü Çıkarma',
         description: 'An advanced Power BI project combining data modeling, DAX measures, and interactive dashboards to extract e-commerce business insights.',
+      },
+      {
+        title: 'Airbnb Listing Analytics — Price, Availability & Host Response Dashboard',
+        description: 'A Looker Studio dashboard (bootcamp group project, built on BigQuery) analyzing Airbnb listing data across three linked questions: how price and availability move together over time, how availability relates to average host response time, and how both connect to average review scores — surfacing where slower host responsiveness and tighter availability windows line up with guest satisfaction.',
+        methods: ['BigQuery', 'Looker Studio'],
+        links: [
+          {
+            label: 'View Dashboard (Looker Studio)',
+            url: 'https://datastudio.google.com/reporting/a991f11e-8802-49df-96db-6228a288256f/page/p_2m1ou5xq5d',
+            type: 'dashboard',
+            format: 'WEB',
+            description: 'Interactive dashboard — price/availability trends, host response time, and review score analysis',
+            isPlaceholder: false,
+          },
+        ],
       },
     ],
   },
@@ -633,7 +638,7 @@ export const BOOTCAMP_PROJECTS: BootcampCategory[] = [
       },
       {
         title: 'No-Code Delivery Tracking Automation (Zapier)',
-        description: 'A no-code automation workflow built in Zapier to track delivery status and trigger downstream actions without custom backend code.',
+        description: 'A multi-step Zapier automation chain — a Google Forms submission triggers downstream updates in Google Sheets (with formula logic), culminating in an automated email notification.',
       },
     ],
   },

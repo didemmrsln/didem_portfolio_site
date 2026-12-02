@@ -280,203 +280,6 @@ export const MOMA_SLIDES = [
   }
 ];
 
-export const DOSE_SLIDES = [
-  {
-    id: 1,
-    title: "DOSE OF REALITY",
-    subtitle: "Overlap Deceives, Exceedance Is Real",
-    category: "Title & Overview",
-    content: {
-      type: "title",
-      headline: "A Dietary Supplement Usage Analysis Using NHANES 1999–2023 Data",
-      event: "Workintech Data Science Bootcamp — Capstone Project #2",
-      author: "Didem Arslan Yenihayat",
-      meta: "46,388 person-cycle observations · 10 NHANES cycles · BigQuery + dbt + Python · svy (design-based statistics)",
-      tagline: "This project asks to what extent overlap actually leads to real dose exceedance."
-    }
-  },
-  {
-    id: 2,
-    title: "Research Question and Data",
-    subtitle: "What happens when multiple supplements contain the same nutrient?",
-    category: "Foundations",
-    content: {
-      type: "text_highlight",
-      definition: {
-        formula: "Overlap = same ingredient from >1 product · Exceedance = total intake exceeds the official safe Upper Limit (UL)",
-        explanation: "This project asks to what extent overlap actually leads to real dose exceedance — and whether that risk is evenly distributed across the population."
-      },
-      mainQuestion: "This project began with a personal observation: taking more than one supplement may cause unknowing overlap of the same vitamin or mineral, pushing total intake past the official Tolerable Upper Intake Level (UL).",
-      pipeline: [
-        { label: "CDC NHANES, 1999–2023 (10 cycles, 24 years)", desc: "Demographic data + 30-day supplement use + product-ingredient reference table" },
-        { label: "Layered BigQuery + dbt (ELT) Architecture", desc: "Raw → Staging → Intermediate → analysis-ready Mart tables" },
-        { label: "Python (pandas, svy design-based statistics)", desc: "Design-based t-tests, Kruskal-Wallis rank tests, one-sample proportion tests" }
-      ]
-    }
-  },
-  {
-    id: 3,
-    title: "Overview",
-    subtitle: "Before the hypotheses: what does the overall picture show?",
-    category: "Study Profile",
-    content: {
-      type: "stats_overview",
-      stats: [
-        { label: "Person-Cycle Observations", value: "46,388", sub: "Across 10 NHANES cycles" },
-        { label: "NHANES Cycles", value: "10", sub: "1999–2023 (24 years)" },
-        { label: "Ingredients Examined", value: "6", sub: "Vitamin D, Iron, Magnesium, Niacin, Zinc, Vitamin A" }
-      ],
-      trendSummary: "Six ingredients exceeding a 2% population exceedance threshold in preliminary analysis were included, evaluated with design-based statistical methods (Python's svy package) that account for NHANES's complex survey design.",
-      callout: "Overall usage rose steadily from 1999 to 2020 (51.7% → 57.7%), then dropped to 34.3% in 2021–2023 — while multi-product use among remaining users rose from 55.4% to 61.7%."
-    }
-  },
-  {
-    id: 4,
-    title: "So What Does This Behavior Depend On?",
-    subtitle: "Four questions, tested with four findings",
-    category: "Methodology",
-    content: {
-      type: "framework_grid",
-      description: "Each hypothesis follows the same framework: question → raw finding → statistical validation.",
-      hypotheses: [
-        { code: "H1", topic: "Gender", question: "Do overlap and exceedance differ between women and men?", status: "Consistent 24-year gap (p < 0.0001)" },
-        { code: "H2", topic: "Age Group", question: "Does risk increase with age?", status: "Strongest factor (F=584.79, p<0.0001)" },
-        { code: "H3", topic: "Ethnicity", question: "Which group stands out for which ingredient?", status: "Weakest but significant (F=12.69, p<0.0001)" },
-        { code: "H4", topic: "Pandemic Effect", question: "How large is the 2021–2023 deviation, really?", status: "−20.9 points vs. pre-pandemic projection" }
-      ]
-    }
-  },
-  {
-    id: 5,
-    title: "H1 · Gender — From Raw Finding to Verified Result",
-    subtitle: "Applying NHANES's official weighting rule didn't change the result — it strengthened it",
-    category: "Hypothesis 1",
-    content: {
-      type: "table_verification",
-      testLabel: "Design-Based T-Test",
-      rawTrap: "Unweighted finding: overlap 44.7% in women vs. 35.1% in men. Women have consistently shown higher usage, overlap, and UL exceedance than men across 24 years — the gap has been structural since 1999 (in the 7.6–10.3 point range for overall usage).",
-      controlledInsight: "Applying NHANES's official survey weighting held the result almost unchanged, confirming it: Female 44.2% vs. Male 34.3% overlap (pooled across 24 years).",
-      tableData: [
-        { period: "Overlap (24 yrs, pooled)", femaleMed: "44.2%", maleMed: "34.3%", pValue: "t = −13.76, p < 0.0001", result: "Significant" }
-      ],
-      robustness: "UL exceedance also differs significantly by gender (t = −9.25, p < 0.0001). The gender gap in exceedance has widened systematically since 2017, driven by women's rising multi-product (overlap) behavior."
-    }
-  },
-  {
-    id: 6,
-    title: "H2 · Age Group — The Strongest Factor",
-    subtitle: "Usage, overlap, and exceedance all rise monotonically with age",
-    category: "Hypothesis 2",
-    content: {
-      type: "stats_overview",
-      stats: [
-        { label: "Overlap × Age (Kruskal-Wallis F)", value: "584.79", sub: "p < 0.0001" },
-        { label: "UL Exceedance × Age (F)", value: "531.62", sub: "p < 0.0001" }
-      ],
-      trendSummary: "The 65+ group shows the highest usage, overlap, and exceedance rate in every cycle. This monotonic pattern became clear from 2011 onward; before that (1999–2010) the ranking was more volatile.",
-      callout: "Age group is the strongest predictor tested — stronger than gender or ethnicity."
-    }
-  },
-  {
-    id: 7,
-    title: "H3 · Ethnicity — A Shifting Hierarchy",
-    subtitle: "The Non-Hispanic Black group overtook the White group in UL exceedance in 2021–2023",
-    category: "Hypothesis 3",
-    content: {
-      type: "stats_overview",
-      stats: [
-        { label: "Overlap × Ethnicity (F)", value: "114.37", sub: "p < 0.0001" },
-        { label: "UL Exceedance × Ethnicity (F)", value: "12.69", sub: "p < 0.0001 — weakest of the three factors, still significant" }
-      ],
-      trendSummary: "The Non-Hispanic White group has consistently led in overlap. In UL exceedance, however, the Non-Hispanic Black group converged starting in 2015–2016 and overtook the White group in 2021–2023 — timing consistent with (though not proof of) anemia prevalence disparities reported elsewhere (Black women 31.4% vs. White women 8.3%, NCHS Data Brief No. 519).",
-      callout: "Presented as a hypothesis, not a proven causal link — this is an observational, cross-sectional study."
-    }
-  },
-  {
-    id: 8,
-    title: "Source of Exceedance — Overlap or Single Product?",
-    subtitle: "Across the population, exceedance stems systematically from overlap — not by chance",
-    category: "Mechanism",
-    content: {
-      type: "distribution_analysis",
-      centerLabel: "64.2%",
-      centerSubLabel: "From Overlap",
-      distribution: [
-        { label: "From Product Overlap", share: "64.2%", count: "t = 21.37, p < 0.0001", color: "#C8442C", percentNum: 64.2 },
-        { label: "From Single-Product Dosage", share: "35.8%", count: "One-sample test vs. 50%", color: "#B8976C", percentNum: 35.8 }
-      ],
-      generalObservation: "Exceedance stems systematically from product overlap, not by chance (one-sample test against 50%, t=21.37, p<0.0001). But each ingredient carries its own mechanism: for Vitamin D, risk comes almost entirely from overlap; for Iron and Niacin, it comes largely from single-product dosage.",
-      nextQuestion: "Vitamin D and Zinc show a similar recent rise — but do they share the same underlying risk mechanism?"
-    }
-  },
-  {
-    id: 9,
-    title: "Vitamin D vs. Zinc — Two Different Risk Stories",
-    subtitle: "Same apparent 'pandemic jump', but the underlying mechanisms are polar opposites",
-    category: "Ingredient Deep-Dive",
-    content: {
-      type: "stats_overview",
-      stats: [
-        { label: "Vitamin D UL Exceedance", value: "27.5%", sub: "2021–2023, up from 0.0–0.1% in 1999–2006" },
-        { label: "Zinc UL Exceedance", value: "9.4%", sub: "2021–2023, flat at 3–4% for the prior 20+ years" }
-      ],
-      trendSummary: "Vitamin D shows a gradual, uninterrupted rise since low-awareness 1999–2006. Zinc stayed flat for two decades before a sudden jump only after the pandemic. Niacin and Vitamin A, unlike these four ingredients, show a general decline over 24 years — a trend independent of the pandemic.",
-      callout: "A single public-health message isn't enough — each ingredient needs its own framing."
-    }
-  },
-  {
-    id: 10,
-    title: "Counterfactual Analysis — Pinning Down the Pandemic Effect",
-    subtitle: "Instead of forecasting the future directly: 'what if the trend had continued?'",
-    category: "Hypothesis 4",
-    content: {
-      type: "stats_overview",
-      stats: [
-        { label: "Overall Usage Deviation", value: "−20.9 pts", sub: "Actual 34.3% vs. pre-pandemic-trend projection" },
-        { label: "Vitamin D & Zinc Exceedance", value: "Above Projection", sub: "Despite falling usage, remaining users intensified" }
-      ],
-      trendSummary: "A model built on the 1999–2020 pre-pandemic trend produced a 'what if the trend had continued' projection for 2021–2023, which was then compared against the actual observed value.",
-      callout: "The pandemic effect and a concurrent survey-mode change (in-person to telephone) occurred simultaneously in 2021–2023; their relative contributions cannot be fully disentangled with this data."
-    }
-  },
-  {
-    id: 11,
-    title: "Statistical Significance Tests — Summary",
-    subtitle: "7 of 8 tests at p<0.0001, all design-based (svy)",
-    category: "Validation",
-    content: {
-      type: "framework_grid",
-      description: "Design-based tests, accounting for NHANES's complex survey design, were applied throughout.",
-      hypotheses: [
-        { code: "t = −13.76", topic: "Gender × Overlap", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "t = −9.25", topic: "Gender × UL Exceedance", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "F = 584.79", topic: "Age Group × Overlap", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "F = 531.62", topic: "Age Group × UL Exceedance", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "F = 114.37", topic: "Ethnicity × Overlap", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "F = 12.69", topic: "Ethnicity × UL Exceedance", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "t = 21.37", topic: "Overlap vs. Single-Product (vs. 50%)", question: "24 years, pooled", status: "p < 0.0001" },
-        { code: "t = 1.33", topic: "Iron × Perimenopausal Subgroup (n=15)", question: "2021–2023 only", status: "p = 0.2049 — not significant" }
-      ]
-    }
-  },
-  {
-    id: 12,
-    title: "Conclusion",
-    subtitle: "Summary of empirical findings",
-    category: "Conclusion",
-    content: {
-      type: "takeaways",
-      bullets: [
-        "Overall usage rose from 1999–2020 and fell in 2021–2023 — yet overlap and exceedance trends kept rising; most of the exceedance stems from overlap.",
-        "64.2% of exceedance comes from overlap — statistically proven (p < 0.0001).",
-        "Gender, age, and ethnicity effects are strong and significant across 24 years (10 of 11 tests at p < 0.0001).",
-        "Each ingredient carries its own risk mechanism — a single message isn't enough."
-      ],
-      closing: "Increased usage does not mean more conscious use — using multiple products raises the risk of exceedance."
-    }
-  }
-];
-
 // 5 Comprehensive Report Chapters based on the official Capstone Paper (Purely English)
 export const MOMA_REPORT_SECTIONS = [
   {
@@ -714,126 +517,14 @@ Model Validation:
   }
 ];
 
-export const DOSE_REPORT_SECTIONS = [
-  {
-    id: 0,
-    titleEn: "Chapter 0: Abstract & Research Question",
-    readTime: "4 min read",
-    sections: [
-      {
-        heading: "Executive Abstract",
-        text: `This study examines dietary supplement usage behavior in the United States using NHANES (National Health and Nutrition Examination Survey) data spanning 1999–2023 — 24 years and 10 survey cycles, analyzed under NHANES's official survey-weighting rules. The project originated from a personal observation: people who take more than one supplement may unknowingly consume the same vitamin or mineral from multiple products, and this overlap may push their total intake past the official Tolerable Upper Intake Level (UL).
-
-Across the six nutrients examined (Vitamin D, Iron, Magnesium, Niacin, Zinc, Vitamin A), overlap and UL exceedance were found to differ significantly by gender, age group, and ethnicity (10 of 11 tests at p<0.0001). 64.2% of exceedance cases (p<0.0001) were found to stem from overlap rather than a single product's own dosage. The COVID-19 pandemic period (2021–2023) was found to have driven overall usage 20.9 percentage points below what the pre-pandemic trend would have predicted, while simultaneously intensifying multi-product use among those who continued using supplements.
-
-The findings suggest that public health messaging should combine both a 'watch for overlap across products' message and a 'read the single-product dosage label' message — and that these messages may need to be tailored by nutrient and by demographic group.`
-      },
-      {
-        heading: "Research Questions & Scope",
-        text: `(1) What is the level of dietary supplement use and multi-product overlap in the U.S. population, and how has it changed over time? (2) To what extent does overlap translate into actual dose exceedance? (3) Do these behavior and risk patterns differ significantly by gender, age, and ethnicity? (4) What was the effect of the COVID-19 pandemic on these patterns?
-
-This project deliberately excludes drug-supplement interactions and individual clinical dosage advice; the goal is to produce a population-level picture of behavior and trends using open-source data.`
-      }
-    ]
-  },
-  {
-    id: 1,
-    titleEn: "Chapter 1: Data & Methods",
-    readTime: "5 min read",
-    sections: [
-      {
-        heading: "Data Source & Pipeline",
-        text: `The analysis uses the CDC's NHANES dataset, covering 10 survey cycles from 1999 to 2023. The 1999–2002 period was combined into a single 4-year block per CDC's official recommendation (using the special WTINT4YR weight); 2017–2020 is a special cycle extended to 3.2 years due to the pandemic.
-
-Data was processed through a layered ELT architecture using BigQuery and dbt: Raw (raw .xpt files) → Staging (code decoding, canonicalization) → Intermediate (joins, unit standardization) → Marts (analysis-ready summary tables). All code is version-controlled on GitHub.`
-      },
-      {
-        heading: "The Product ID System Discontinuity",
-        text: `Between 2016 and 2017, NHANES changed its product identification numbering system (DSDSUPID → DSDPID). A cross-mapping column within the current reference table (DSPI) was used to achieve a 90–98% match rate across all periods.`
-      },
-      {
-        heading: "Weighting",
-        text: `In accordance with NHANES's official analytic guidelines, interview weights were used, since the Dietary Supplement Questionnaire is administered as part of the household interview. When pooling multiple cycles, a duration-weighted formula consistent with NHANES's official 'combining cycles' rule was applied: combined_weight = (cycle duration / total duration) × the cycle's own weight.`
-      },
-      {
-        heading: "UL Comparison & Statistical Method",
-        text: `Official UL values from the Institute of Medicine / National Academy of Sciences (IOM/NAS) were used as reference. Six ingredients exceeding a 2% population exceedance threshold in preliminary analysis were included: Vitamin D, Iron, Magnesium, Niacin, Zinc, and Vitamin A. Statistical tests used design-based methods that account for NHANES's complex survey design (Python's svy package: t-tests, Kruskal-Wallis rank tests, one-sample proportion tests).`
-      }
-    ]
-  },
-  {
-    id: 2,
-    titleEn: "Chapter 2: Findings — Trends & Demographics",
-    readTime: "6 min read",
-    sections: [
-      {
-        heading: "Overall Usage Trend",
-        text: `Overall usage rose steadily from 1999 to 2020 (51.7% → 57.7%). In 2021–2023, usage dropped to 34.3%, while multi-product use among users rose from 55.4% to 61.7% — fewer people were using supplements, but those who did were using them far more intensively.`
-      },
-      {
-        heading: "Overlap and UL Exceedance by Ingredient",
-        text: `Vitamin D shows a continuous, accelerating trend — from near-zero UL exceedance in 1999–2006 (0.0–0.1%) to 27.5% in 2021–2023. Zinc, by contrast, stayed flat (3–4%) for over two decades and only spiked to 9.4% in the most recent cycle — a new behavior rather than an accelerating one. Niacin and Vitamin A, unlike the other four ingredients, show a general decline over 24 years — a trend independent of the pandemic.`
-      },
-      {
-        heading: "Source of Exceedance: Overlap or Single Product?",
-        text: `Each ingredient carries its own risk mechanism: for Vitamin D, risk comes almost entirely from overlap; for Iron, risk comes largely from single-product dosage and peaked in 2017–2020 before receding. Niacin's 24-year decline is entirely driven by its single-product component. Population-wide, 64.2% of exceedance cases stem from overlap rather than single-product dosage (one-sample test against 50%, t=21.37, p<0.0001).`
-      },
-      {
-        heading: "Demographic Breakdowns",
-        text: `Gender: Women have consistently shown higher usage, overlap, and UL exceedance rates than men across 24 years (weighted overlap: Female 44.2% vs. Male 34.3%, t=−13.76, df=177, p<0.0001; UL exceedance t=−9.25, p<0.0001). The gender gap in UL exceedance has widened systematically since 2017, driven by women's rising multi-product (overlap) behavior.
-
-Age Group: Usage, overlap, and exceedance rates rise monotonically with age (65+ is always highest); F=584.79 (overlap) / F=531.62 (UL exceedance), p<0.0001 — the strongest factor tested. This pattern was not yet fully established in 1999–2010 and became clear from 2011 onward.
-
-Ethnicity: The Non-Hispanic White group has consistently led in overlap. In UL exceedance, however, the Non-Hispanic Black group converged starting in 2015–2016 and overtook the White group in 2021–2023 (F=114.37 overlap / F=12.69 exceedance, p<0.0001 — the weakest of the three factors, still significant). This timing is consistent with, but not proof of, anemia prevalence disparities reported by NCHS (Black women 31.4% vs. White women 8.3%).`
-      }
-    ]
-  },
-  {
-    id: 3,
-    titleEn: "Chapter 3: Counterfactual Analysis & Statistical Summary",
-    readTime: "4 min read",
-    sections: [
-      {
-        heading: "Counterfactual Analysis",
-        text: `Rather than forecasting the future directly, a model built on the 1999–2020 pre-pandemic trend produced a 'what if the trend had continued' projection for 2021–2023, which was then compared against the actual observed value. Actual overall usage deviated −20.9 percentage points from this projection. For Vitamin D and Zinc specifically, exceedance came in above what the pre-pandemic trend would have predicted — despite falling usage, the remaining user base intensified.`
-      },
-      {
-        heading: "Statistical Significance Tests",
-        text: `Design-based tests, accounting for NHANES's complex survey design, were applied throughout. Seven of eight tests are significant at p<0.0001 (Gender × Overlap t=−13.76; Gender × UL Exceedance t=−9.25; Age Group × Overlap F=584.79; Age Group × UL Exceedance F=531.62; Ethnicity × Overlap F=114.37; Ethnicity × UL Exceedance F=12.69; Overlap vs. Single-Product t=21.37). The sole exception is a hypothesis about whether Iron exceedance is specific to the perimenopausal period, tested on a very small subgroup (n=15, t=1.33, p=0.2049) — a result indicating insufficient statistical power, not an invalid hypothesis.`
-      }
-    ]
-  },
-  {
-    id: 4,
-    titleEn: "Chapter 4: Discussion, Limitations & Conclusion",
-    readTime: "5 min read",
-    sections: [
-      {
-        heading: "Methodological Lessons",
-        text: `An accidental 4x duplication in raw data loading was detected and corrected through cross-validation. Early analyses used unweighted statistics before switching to weighted analysis to comply with NHANES's official guidelines — the magnitude of this correction was small (<1 point) for conditional rates (e.g., overlap among users) but large (~25–29 points) for overall prevalence rates. The historical discontinuity in product ID numbering (1999–2016 vs. 2017–2023) was successfully bridged using a cross-mapping column embedded within the source table itself.`
-      },
-      {
-        heading: "Limitations",
-        text: `The pandemic effect and a concurrent survey-mode change (in-person to telephone) occurred simultaneously in 2021–2023; their relative contributions cannot be disentangled with this data. Large differences observed in small demographic subgroups (n<20) should be interpreted with caution; sample sizes are reported alongside every such finding. This is an observational cross-sectional/trend analysis; findings are correlational, not causal — the overlap between the ethnicity × Iron exceedance finding and known anemia prevalence disparities is presented as a hypothesis, not a proven causal link. Drug-supplement interactions and individual clinical dosage safety are outside this study's scope.`
-      },
-      {
-        heading: "Conclusion & Closing Remarks",
-        text: `This study shows that dietary supplement use in the U.S. rose between 1999 and 2023, but a substantial share of that trend is driven by multi-product overlap, and that overlap leads to statistically significant safe-upper-limit exceedance. Risk cannot be reduced to a single demographic group or a single mechanism — each nutrient carries its own risk profile. The COVID-19 pandemic materially disrupted overall usage behavior while simultaneously concentrating risk within the remaining user base.
-
-Increased usage does not mean more conscious use — using multiple products raises the risk of exceedance. Future work could pursue full statistical interaction models (three-way demographic interactions) and larger targeted subgroup samples.`
-      }
-    ]
-  }
-];
-
 export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
   type,
   project = 'moma',
   onClose,
   initialSlide = 0,
 }) => {
-  const activeSlides = project === 'dose' ? DOSE_SLIDES : MOMA_SLIDES;
-  const activeReportSections = project === 'dose' ? DOSE_REPORT_SECTIONS : MOMA_REPORT_SECTIONS;
+  const activeSlides = MOMA_SLIDES;
+  const activeReportSections = MOMA_REPORT_SECTIONS;
 
   const [currentSlideIndex, setCurrentSlideIndex] = useState<number>(initialSlide);
   const [activeReportSection, setActiveReportSection] = useState<number>(0);
@@ -848,7 +539,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
-      } else if (type === 'presentation') {
+      } else if (project !== 'dose' && type === 'presentation') {
         if (e.key === 'ArrowRight' || e.key === 'PageDown') {
           setCurrentSlideIndex((prev) => Math.min(prev + 1, activeSlides.length - 1));
         } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -858,7 +549,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [type, onClose, activeSlides.length]);
+  }, [type, project, onClose, activeSlides.length]);
 
   if (!type) return null;
 
@@ -931,7 +622,15 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
 
         {/* Modal Main Content */}
         <div className="flex-1 overflow-y-auto bg-[#100F0E] custom-scrollbar flex flex-col">
-          {type === 'presentation' ? (
+          {project === 'dose' ? (
+            <div className="flex-1 flex flex-col w-full h-full min-h-0 bg-[#100F0E]">
+              <iframe
+                src={pdfUrl}
+                title={type === 'report' ? 'Dose of Reality — Methodology Report (PDF)' : 'Dose of Reality — Presentation Slides (PDF)'}
+                className="w-full flex-1 border-0 bg-[#100F0E]"
+              />
+            </div>
+          ) : type === 'presentation' ? (
             /* ====================================================
                PRESENTATION SLIDE VIEWER (15 Slides in English)
                ==================================================== */
@@ -1451,7 +1150,7 @@ export const DocumentViewerModal: React.FC<DocumentViewerModalProps> = ({
                 {/* Chapter Header */}
                 <div className="border-b border-[#2A2521] pb-4">
                   <div className="text-xs font-mono-code text-[#B8976C] uppercase tracking-wider mb-1">
-                    {project === 'dose' ? 'Dose of Reality Methodology Paper' : 'MoMA Capstone Research Paper'}
+                    MoMA Capstone Research Paper
                   </div>
                   <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#EDE8E1]">
                     {activeReportSections[activeReportSection]?.titleEn}

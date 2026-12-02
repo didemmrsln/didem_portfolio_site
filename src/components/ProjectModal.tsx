@@ -4,7 +4,9 @@ import { FeaturedProject } from '../types';
 import { ArtworkCanvas } from './ArtworkCanvas';
 import { DocumentViewerModal } from './DocumentViewerModal';
 import { MoMAInteractiveExplorer } from './MoMAInteractiveExplorer';
-import { DoseOfRealityExplorer } from './DoseOfRealityExplorer';
+import { DoseOfRealityOverview } from './DoseOfRealityOverview';
+import { DoseTrendChart } from './DoseTrendChart';
+import { DoseVideos } from './DoseVideos';
 import { ImageLightboxModal } from './ImageLightboxModal';
 
 interface ProjectModalProps {
@@ -107,34 +109,40 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         {/* Modal Content Body */}
         <div className="p-6 sm:p-10 space-y-8">
           {/* Visual Header with Lightbox Expansion */}
-          <div
-            onClick={() => setIsLightboxOpen(true)}
-            className="rounded-sm overflow-hidden border border-[#2B2724] hover:border-[#B8976C] relative min-h-[220px] bg-[#100F0E] cursor-pointer group transition-all duration-300 shadow-md"
-            title="Click to expand full-screen lightbox"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setIsLightboxOpen(true);
-              }
-            }}
-          >
-            <ArtworkCanvas type={project.visualType} isHovered={true} />
-            <div className="absolute bottom-3 left-3 flex items-center space-x-2">
-              <span className="px-3 py-1 bg-[#141414]/90 border border-[#332D28] text-xs font-mono-code text-[#B8976C] rounded-sm">
-                {project.title}
-              </span>
+          {project.id === 'dose-of-reality' ? (
+            <div className="rounded-sm overflow-hidden border border-[#2B2724] bg-[#100F0E]">
+              <DoseTrendChart variant="modal" />
             </div>
+          ) : (
+            <div
+              onClick={() => setIsLightboxOpen(true)}
+              className="rounded-sm overflow-hidden border border-[#2B2724] hover:border-[#B8976C] relative min-h-[220px] bg-[#100F0E] cursor-pointer group transition-all duration-300 shadow-md"
+              title="Click to expand full-screen lightbox"
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsLightboxOpen(true);
+                }
+              }}
+            >
+              <ArtworkCanvas type={project.visualType} isHovered={true} />
+              <div className="absolute bottom-3 left-3 flex items-center space-x-2">
+                <span className="px-3 py-1 bg-[#141414]/90 border border-[#332D28] text-xs font-mono-code text-[#B8976C] rounded-sm">
+                  {project.title}
+                </span>
+              </div>
 
-            {/* Hover Expand Overlay Badge */}
-            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-[#141414]/90 backdrop-blur-sm border border-[#B8976C]/60 text-xs font-mono-code text-[#EDE8E1] rounded-sm shadow-lg">
-                <Maximize2 className="w-3.5 h-3.5 text-[#B8976C]" />
-                <span>Expand Visual</span>
+              {/* Hover Expand Overlay Badge */}
+              <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 bg-[#141414]/90 backdrop-blur-sm border border-[#B8976C]/60 text-xs font-mono-code text-[#EDE8E1] rounded-sm shadow-lg">
+                  <Maximize2 className="w-3.5 h-3.5 text-[#B8976C]" />
+                  <span>Expand Visual</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Title & Subtitle */}
           <div className="space-y-2">
@@ -189,6 +197,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             </div>
           </div>
 
+          {project.id === 'dose-of-reality' && <DoseVideos />}
+
           {/* Project Links / Deliverables */}
           <div className="space-y-3">
             <span className="text-xs font-mono-code text-[#8E867E] uppercase tracking-wider block">
@@ -208,7 +218,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                     <div 
                       className="flex items-start space-x-3 cursor-pointer flex-1"
                       onClick={() => {
-                        if (isReport) {
+                        if (isReport && project.id === 'dose-of-reality') {
+                          window.open(link.url, '_blank', 'noopener,noreferrer');
+                        } else if (isReport) {
                           setActiveDocModal('report');
                         } else if (isPresentation) {
                           setActiveDocModal('presentation');
@@ -298,20 +310,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           )}
 
           {project.id === 'dose-of-reality' && (
-            <div className="pt-6 border-t border-[#262220] space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-mono-code text-[#B8976C] uppercase tracking-wider block">
-                    Interactive Empirical Analysis
-                  </span>
-                  <h3 className="font-display text-xl text-[#EDE8E1] pt-1">
-                    Explore the Interactive Study & Data Models
-                  </h3>
-                </div>
-              </div>
-              <div className="rounded-sm overflow-hidden border border-[#2B2724] bg-[#121110]">
-                <DoseOfRealityExplorer />
-              </div>
+            <div id="dose-overview" className="pt-6 border-t border-[#262220]">
+              <DoseOfRealityOverview />
             </div>
           )}
         </div>
@@ -319,16 +319,29 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         {/* Modal Bottom CTA Bar */}
         <div className="sticky bottom-0 bg-[#161514]/95 backdrop-blur-md px-6 py-4 border-t border-[#262220] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            {project.interactiveAvailable && (
-              <a
-                href={project.id === 'dose-of-reality' ? '#dose-explorer' : '#moma-explorer'}
-                onClick={onClose}
-                className="inline-flex items-center space-x-2 text-xs font-mono-code uppercase tracking-wider text-white bg-[#C8442C] hover:bg-[#D94E35] px-4 py-2.5 rounded-sm transition-colors"
-              >
-                <span>Launch Interactive Study</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            )}
+            {project.interactiveAvailable &&
+              (project.id === 'dose-of-reality' ? (
+                <a
+                  href="#dose-overview"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('dose-overview')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center space-x-2 text-xs font-mono-code uppercase tracking-wider text-white bg-[#C8442C] hover:bg-[#D94E35] px-4 py-2.5 rounded-sm transition-colors"
+                >
+                  <span>Explore Study & Dashboard</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              ) : (
+                <a
+                  href="#moma-explorer"
+                  onClick={onClose}
+                  className="inline-flex items-center space-x-2 text-xs font-mono-code uppercase tracking-wider text-white bg-[#C8442C] hover:bg-[#D94E35] px-4 py-2.5 rounded-sm transition-colors"
+                >
+                  <span>Launch Interactive Study</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              ))}
           </div>
 
           <button

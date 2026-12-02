@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FeaturedProject } from '../types';
 import { ArtworkCanvas } from './ArtworkCanvas';
+import { DoseTrendChart } from './DoseTrendChart';
 import { isTagMatchingSkill } from '../utils/skillMatcher';
 import { ArrowUpRight, ExternalLink, Sparkles, CheckCircle2, Clock } from 'lucide-react';
 
@@ -132,7 +133,11 @@ export const CuratedProjectCard: React.FC<CuratedProjectCardProps> = ({
       <div className="flex-1 flex flex-col justify-between p-6 md:p-8 relative">
         <div className="relative w-full rounded-sm overflow-hidden border border-[#23201E] group-hover:border-[#B8976C]/70 group-hover:ring-1 group-hover:ring-[#B8976C]/30 my-2 min-h-[190px] md:min-h-[220px] transition-all duration-700 bg-[#111010]">
           <div className="w-full h-full transform transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
-            <ArtworkCanvas type={project.visualType} isHovered={isHovered} />
+            {project.id === 'dose-of-reality' ? (
+              <DoseTrendChart variant="card" />
+            ) : (
+              <ArtworkCanvas type={project.visualType} isHovered={isHovered} />
+            )}
           </div>
 
           <div className="absolute inset-0 pointer-events-none border border-transparent group-hover:border-[#B8976C]/30 transition-all duration-700 z-10" />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, ArrowUpRight, FileDown } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
 export const AboutSection: React.FC = () => {
