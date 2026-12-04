@@ -4,9 +4,12 @@ import { FeaturedProject } from '../types';
 import { ArtworkCanvas } from './ArtworkCanvas';
 import { DocumentViewerModal } from './DocumentViewerModal';
 import { MoMAInteractiveExplorer } from './MoMAInteractiveExplorer';
-import { DoseOfRealityOverview } from './DoseOfRealityOverview';
 import { DoseTrendChart } from './DoseTrendChart';
-import { DoseVideos } from './DoseVideos';
+import { DoseTabs, DoseTabId } from './DoseTabs';
+import { DoseAnalysisTab } from './DoseAnalysisTab';
+import { RagTab } from './RagTab';
+import { ChatbotTab } from './ChatbotTab';
+import { RoadmapTab } from './RoadmapTab';
 import { ImageLightboxModal } from './ImageLightboxModal';
 
 interface ProjectModalProps {
@@ -17,13 +20,30 @@ interface ProjectModalProps {
 export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
   const [activeDocModal, setActiveDocModal] = useState<'report' | 'presentation' | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
+  const [activeDoseTab, setActiveDoseTab] = useState<DoseTabId>('analysis');
   const contentRef = useRef<HTMLDivElement>(null);
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
+  const doseTabAnchorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setActiveDoseTab('analysis');
     if (contentRef.current) {
       contentRef.current.scrollTop = 0;
     }
   }, [project]);
+
+  const handleDoseTabChange = (nextTab: DoseTabId) => {
+    setActiveDoseTab(nextTab);
+    requestAnimationFrame(() => {
+      const container = contentRef.current;
+      const anchor = doseTabAnchorRef.current;
+      if (container && anchor) {
+        const stickyHeight = stickyHeaderRef.current?.offsetHeight ?? 60;
+        const delta = anchor.getBoundingClientRect().top - container.getBoundingClientRect().top;
+        container.scrollTop = Math.max(0, container.scrollTop + delta - stickyHeight - 12);
+      }
+    });
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -78,7 +98,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Bar */}
-        <div className="sticky top-0 bg-[#161514]/95 backdrop-blur-md px-6 py-4 border-b border-[#262220] flex items-center justify-between z-20">
+        <div
+          ref={stickyHeaderRef}
+          className="sticky top-0 bg-[#161514]/95 backdrop-blur-md px-6 py-4 border-b border-[#262220] flex items-center justify-between z-20"
+        >
           <div className="flex items-center space-x-3">
             <span className="font-mono-code text-xs text-[#B8976C] font-semibold">
               {project.catalogNo}
@@ -154,52 +177,72 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             </p>
           </div>
 
-          {/* Description */}
-          <div className="space-y-3 text-sm sm:text-base text-[#A8A096] font-sans leading-relaxed">
-            <h3 className="font-mono-code text-xs text-[#8E867E] uppercase tracking-wider">
-              Overview & Scope
-            </h3>
-            <p className="leading-relaxed">{project.description}</p>
-          </div>
-
-          {/* Key Findings (if available) */}
-          {project.keyFindings && (
-            <div className="space-y-3">
-              <h3 className="font-mono-code text-xs text-[#8E867E] uppercase tracking-wider">
-                Key Empirical Metrics
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-[#121110] border border-[#262220] rounded-sm">
-                {project.keyFindings.map((finding, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <div className="text-[11px] font-mono-code text-[#8E867E] truncate">{finding.label}</div>
-                    <div className="font-display text-2xl text-[#EDE8E1]">{finding.value}</div>
-                    <div className="text-[10px] text-[#736B63] leading-tight">{finding.subtext}</div>
-                  </div>
-                ))}
+          {project.id === 'dose-of-reality' ? (
+            <div ref={doseTabAnchorRef} className="space-y-8">
+              <DoseTabs activeTab={activeDoseTab} onChange={handleDoseTabChange} />
+              <div
+                role="tabpanel"
+                id={`dose-panel-${activeDoseTab}`}
+                aria-labelledby={`dose-tab-${activeDoseTab}`}
+              >
+                {activeDoseTab === 'analysis' && (
+                  <DoseAnalysisTab
+                    project={project}
+                    onClose={onClose}
+                    onOpenDocModal={setActiveDocModal}
+                  />
+                )}
+                {activeDoseTab === 'rag' && <RagTab />}
+                {activeDoseTab === 'chatbot' && <ChatbotTab />}
+                {activeDoseTab === 'roadmap' && <RoadmapTab />}
               </div>
             </div>
-          )}
+          ) : (
+            <>
+              {/* Description */}
+              <div className="space-y-3 text-sm sm:text-base text-[#A8A096] font-sans leading-relaxed">
+                <h3 className="font-mono-code text-xs text-[#8E867E] uppercase tracking-wider">
+                  Overview & Scope
+                </h3>
+                <p className="leading-relaxed">{project.description}</p>
+              </div>
 
-          {/* Tags */}
-          <div className="space-y-2">
-            <span className="text-xs font-mono-code text-[#8E867E] uppercase tracking-wider block">
-              Tags & Methods
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {project.tags.map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="px-3 py-1 bg-[#1C1A18] text-[#C5BEB5] text-xs font-mono-code border border-[#2E2925] rounded-sm"
-                >
-                  {tag.startsWith('[') ? tag : `#${tag}`}
+              {/* Key Findings (if available) */}
+              {project.keyFindings && (
+                <div className="space-y-3">
+                  <h3 className="font-mono-code text-xs text-[#8E867E] uppercase tracking-wider">
+                    Key Empirical Metrics
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-[#121110] border border-[#262220] rounded-sm">
+                    {project.keyFindings.map((finding, idx) => (
+                      <div key={idx} className="space-y-1">
+                        <div className="text-[11px] font-mono-code text-[#8E867E] truncate">{finding.label}</div>
+                        <div className="font-display text-2xl text-[#EDE8E1]">{finding.value}</div>
+                        <div className="text-[10px] text-[#736B63] leading-tight">{finding.subtext}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Tags */}
+              <div className="space-y-2">
+                <span className="text-xs font-mono-code text-[#8E867E] uppercase tracking-wider block">
+                  Tags & Methods
                 </span>
-              ))}
-            </div>
-          </div>
+                <div className="flex flex-wrap gap-2">
+                  {project.tags.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1 bg-[#1C1A18] text-[#C5BEB5] text-xs font-mono-code border border-[#2E2925] rounded-sm"
+                    >
+                      {tag.startsWith('[') ? tag : `#${tag}`}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-          {project.id === 'dose-of-reality' && <DoseVideos />}
-
-          {/* Project Links / Deliverables */}
+              {/* Project Links / Deliverables */}
           <div className="space-y-3">
             <span className="text-xs font-mono-code text-[#8E867E] uppercase tracking-wider block">
               Associated Deliverables & Sources (PPT / Word / Video / Pipeline)
@@ -308,11 +351,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               </div>
             </div>
           )}
-
-          {project.id === 'dose-of-reality' && (
-            <div id="dose-overview" className="pt-6 border-t border-[#262220]">
-              <DoseOfRealityOverview />
-            </div>
+            </>
           )}
         </div>
 
@@ -325,7 +364,14 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                   href="#dose-overview"
                   onClick={(e) => {
                     e.preventDefault();
-                    document.getElementById('dose-overview')?.scrollIntoView({ behavior: 'smooth' });
+                    if (activeDoseTab !== 'analysis') {
+                      setActiveDoseTab('analysis');
+                      requestAnimationFrame(() => {
+                        document.getElementById('dose-overview')?.scrollIntoView({ behavior: 'smooth' });
+                      });
+                    } else {
+                      document.getElementById('dose-overview')?.scrollIntoView({ behavior: 'smooth' });
+                    }
                   }}
                   className="inline-flex items-center space-x-2 text-xs font-mono-code uppercase tracking-wider text-white bg-[#C8442C] hover:bg-[#D94E35] px-4 py-2.5 rounded-sm transition-colors"
                 >

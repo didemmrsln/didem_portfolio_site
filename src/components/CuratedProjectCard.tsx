@@ -164,7 +164,11 @@ export const CuratedProjectCard: React.FC<CuratedProjectCardProps> = ({
 
         {/* Description */}
         <div className="mt-4 text-[#A8A096] font-sans text-sm md:text-base leading-relaxed">
-          <p>{project.description}</p>
+          <p>
+            {project.id === 'dose-of-reality'
+              ? "It began with a personal question: when I take several supplements, do their contents overlap and add up above the Tolerable Upper Intake Level? Part 1 answers it for U.S. adults with NHANES data from 1999 to 2023. Part 2 asks the next question, whether supplements help or get in each other's way, and answers it only from sources I verified, with a RAG, an audited evidence library and a live question page. Part 3 is where it goes next."
+              : project.description}
+          </p>
         </div>
 
         {/* Key Findings Preview (if available) */}

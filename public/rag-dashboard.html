@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dose of Reality · RAG system</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#fff;--paper:#faf7f2;--ink:#17120f;--muted:#6b625b;--line:#e9e2d8;--red:#b3202a;--bronze:#9a6b3c;--gold:#c9a227;--sand:#d9d2c8;
+--display:"Fraunces",Georgia,serif;--body:"DM Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;margin:0;padding:0 18px 12px}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.12;margin:0}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,2.8vw,2.1rem);letter-spacing:-.01em}
+h3{font-size:1.05rem}
+p{margin:0 0 .8em;max-width:none}
+b,strong{font-weight:700}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze)}
+section{padding-top:56px}
+.so{font-size:1.08rem;color:var(--muted);margin-top:8px;max-width:none}
+.so b{color:var(--ink)}
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+/* hero kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:26px}
+.kpi{border-top:4px solid var(--gold);padding-top:10px}
+.kpi:nth-child(2){border-color:var(--bronze)}.kpi:nth-child(3){border-color:var(--red)}.kpi:nth-child(4){border-color:var(--ink)}
+.kpi b{display:block;font-family:var(--display);font-size:2.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:.84rem;color:var(--muted);margin-top:6px}
+.note{font-size:.84rem;color:var(--muted);border-left:3px solid var(--gold);padding:7px 12px;background:var(--paper);max-width:none;margin-top:16px}
+/* pipeline */
+.track{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin-top:26px}
+.track::before{content:"";position:absolute;left:6%;right:6%;top:21px;height:3px;background:var(--line);border-radius:3px}
+.track .fill{position:absolute;left:6%;top:21px;height:3px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:3px;width:0;transition:width .7s ease}
+.node{position:relative;text-align:center;cursor:pointer;background:none;border:0;font:inherit;color:inherit;padding:0}
+.node i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto;border-radius:50%;background:#fff;border:2px solid var(--line);font-style:normal;font-family:var(--mono);font-weight:500;font-size:.9rem;color:var(--muted);transition:all .35s ease;position:relative;z-index:1}
+.node span{display:block;margin-top:8px;font-size:.78rem;font-weight:700;color:var(--muted);transition:color .3s}
+.node.done i{background:var(--ink);border-color:var(--ink);color:#fff}
+.node.on i{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.18);box-shadow:0 0 0 7px rgba(179,32,42,.14)}
+.node.on span,.node.done span{color:var(--ink)}
+.node:focus-visible i{outline:2px solid var(--red);outline-offset:3px}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:20px}
+.btn{font:700 .85rem var(--body);padding:8px 16px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.pri:hover{background:var(--red);border-color:var(--red);color:#fff}
+.panel{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:24px 28px;margin-top:14px;min-height:210px;display:grid;grid-template-columns:1.2fr 1fr;gap:26px}
+.panel .tag{font-family:var(--mono);font-size:.72rem;color:var(--bronze);letter-spacing:.1em;text-transform:uppercase}
+.panel h3{margin:6px 0 10px;font-size:1.6rem}
+.panel ul{margin:0;padding-left:1.1em}.panel li{margin:6px 0}
+.panel .gate{align-self:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.gate small{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gate b{display:block;font-family:var(--display);font-size:1.5rem;margin-top:4px;line-height:1.15}
+.gate em{font-style:normal;color:var(--red)}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.node span{font-size:.62rem}}
+/* tiers */
+.tiers{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin-top:24px;align-items:stretch}
+.tier{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:#fff}
+.tier.det{border:2px solid var(--red);box-shadow:0 10px 34px rgba(179,32,42,.12);position:relative}
+.tier.det::after{content:"stricter";position:absolute;top:-11px;right:18px;background:var(--red);color:#fff;font:700 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 12px;border-radius:999px}
+.tier h3{font-size:1.35rem}
+.tier .big{font-family:var(--display);font-size:4rem;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.tier.det .big{font-size:5.2rem;color:var(--red)}
+.tier .of{color:var(--muted);font-size:.86rem;margin-bottom:12px}
+.tier ul{list-style:none;padding:0;margin:0}.tier li{padding:8px 0;border-top:1px solid var(--line)}
+.tier.det li b{background:linear-gradient(transparent 60%,rgba(201,162,39,.35) 60%);padding:0 2px}
+.funnel{margin-top:22px}
+.frow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:8px 0;font-size:.9rem}
+.fbar{height:26px;border-radius:6px;background:var(--ink);width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1);color:#fff;font:700 .85rem var(--mono);display:flex;align-items:center;padding-left:10px}
+.fbar.s{background:var(--bronze)}.fbar.d{background:var(--red)}
+@media(max-width:760px){.tiers{grid-template-columns:1fr}}
+/* audit */
+.arow{display:grid;grid-template-columns:130px 1fr 130px;gap:12px;align-items:center;margin:12px 0;font-size:.92rem}
+.atrack{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--sand)}
+.atrack i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.g1{background:var(--red)}.g2{background:var(--gold)}.g3{background:#cbbfae}
+.legend{font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend span{margin-right:14px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.card h3{margin-bottom:6px}
+.card .k{font-family:var(--display);font-size:2rem;line-height:1;display:block;margin-bottom:6px}
+/* answer mock */
+.mock{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:#fff;box-shadow:0 8px 28px rgba(23,18,15,.07);margin-top:20px}
+.mock .q{font-weight:700;margin-bottom:8px}
+.mock .bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#efe8de;margin-top:12px}
+.mock .bar i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.mock .lg{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:.84rem;color:var(--muted)}
+.mock .lg b{color:var(--ink)}
+/* architecture */
+svg.arch{width:100%;height:auto;margin-top:18px}
+svg.arch text{font-family:var(--body);font-size:13px;fill:#17120f}
+svg.arch .sub{font-size:11px;fill:#6b625b}
+@keyframes flow{to{stroke-dashoffset:-28}}
+svg.arch .fl{stroke-dasharray:6 8;animation:flow 1.1s linear infinite}
+/* banner */
+.banner{margin-top:56px;background:var(--ink);color:#fff;border-radius:16px;padding:34px 36px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.banner .mark{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);font-family:var(--display);font-size:2.4rem;color:var(--gold)}
+.banner h2{color:#fff;font-size:clamp(1.6rem,3.4vw,2.6rem)}
+.banner h2 em{font-style:normal;color:var(--gold)}
+.banner p{color:#e9e2d8;margin:10px 0 0}
+@media(max-width:640px){.banner{grid-template-columns:1fr}}
+@media(max-width:640px){.arow,.frow{grid-template-columns:1fr}}
+
+/* why retrieval */
+.cmp{margin-top:22px}
+.cmp .frow{grid-template-columns:130px 1fr}.cmp .fbar{white-space:nowrap;min-width:92px}
+.fbar.p{background:var(--bronze)}.fbar.l{background:#8a8178}.fbar.r{background:var(--red)}
+.cmp .ctl4{font-size:.84rem;color:var(--muted);margin:8px 0 0 142px}
+.cmp .ctl4 b{color:var(--ink)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px;counter-reset:f}
+.flow div{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:.82rem;line-height:1.35}
+.flow div b{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--bronze);margin-bottom:3px}
+.flow div:not(:last-child)::after{content:"\2192";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--red);font-weight:700;z-index:1;background:var(--paper);line-height:1}
+.flow div.v{border-color:var(--red)}
+.foot{font-size:.8rem;color:var(--muted);margin-top:12px;max-width:none}
+@media(max-width:860px){.flow{grid-template-columns:1fr 1fr}.flow div::after{display:none}.cmp .ctl4{margin-left:0}.cmp .frow{grid-template-columns:96px 1fr}}
+
+.card .tagc{display:inline-block;font:700 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:var(--ink);color:#fff;margin-bottom:8px}
+.card .tagc.dk{background:#8a8178}
+.card.bad{border:2px solid var(--red);background:#fff5f5}
+.card.bad .tagc{background:var(--red)}
+.card.bad li b{color:var(--red);background:linear-gradient(transparent 62%,rgba(179,32,42,.16) 62%)}
+.miss{list-style:none;padding:0;margin:0}.miss li{padding:8px 0;border-top:1px solid #f0cfd1}.miss li:first-child{border-top:0}
+.card.own{border:2px solid var(--bronze);background:var(--paper)}
+.card.own .tagc{background:var(--bronze)}
+.fix{border-left:5px solid var(--ink);background:#fff;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.9rem;line-height:1.4}
+.fix.s1{border-color:var(--ink)}.fix.s2{border-color:var(--bronze)}.fix.s3{border-color:var(--red)}
+.fix b{display:block}.fix em{font-style:normal;color:var(--muted)}
+.fix.s1 b{color:var(--ink)}.fix.s2 b{color:var(--bronze)}.fix.s3 b{color:var(--red)}
+.flow.anim div{opacity:.28;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease,box-shadow .4s ease,border-color .4s}
+.flow.anim div.on{opacity:1;transform:none}
+.flow.anim div::after{transform:translateY(-50%) scale(0);transition:transform .4s ease .25s}
+.flow.anim div.on::after{transform:translateY(-50%) scale(1)}
+.flow div.hl{box-shadow:0 0 0 4px rgba(179,32,42,.16);border-color:var(--red)}
+@media(prefers-reduced-motion:reduce){.flow.anim div{opacity:1;transform:none}.flow.anim div::after{transform:translateY(-50%) scale(1)}}
+
+.card.own .miss li{border-top-color:#e6d9c8}.card.own li b{color:var(--bronze);background:linear-gradient(transparent 62%,rgba(154,107,60,.2) 62%)}
+.card.care .miss li{border-top-color:#e9e2d8}.card.care li b{color:var(--ink);background:linear-gradient(transparent 62%,rgba(23,18,15,.12) 62%)}
+.flowhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px}
+.flowhead h3{margin:0}
+.flowhead .btn{padding:6px 14px}
+.kpis5{grid-template-columns:repeat(5,1fr)}.kpi:nth-child(5){border-color:var(--bronze)}
+@media(max-width:900px){.kpis5{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.kpis5{grid-template-columns:repeat(2,1fr)}}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}@media(max-width:900px){.cols3{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cols3{grid-template-columns:1fr}}
+.cols3 .card p{font-size:.9rem}
+.scope .note.sm{font-size:.78rem;margin-top:6px;padding:4px 12px}
+.hsteps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.hsteps button{font:600 .82rem var(--mono);padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+.hsteps button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hpanel{border:1px solid var(--line);border-radius:14px;padding:24px 28px;background:var(--paper);margin-top:12px;min-height:170px}
+.hbig{font-family:var(--display);font-size:1.45rem;line-height:1.25;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.chip2{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;font-size:.86rem}
+.chip2 small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}.chip2.q{border-color:var(--red)}.chip2.q b{color:var(--red)}
+.arr{color:var(--red);font-weight:700}
+.hnote{font-size:.82rem;color:var(--muted);margin-top:12px;max-width:none}
+.mrows{margin-top:16px;max-width:560px}.fbar{transition:width .8s ease}
+.fold{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 16px}
+.fold summary{cursor:pointer;font-weight:700;padding:12px 0}.fold ol{margin:4px 0 10px 20px}.fold li{margin:6px 0;font-size:.9rem}
+.cb{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:10px}.cb h4{font:700 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+@media(max-width:700px){.cb{grid-template-columns:1fr}}
+.verd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}@media(max-width:700px){.verd{grid-template-columns:1fr}}
+.verd>div{border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:8px;padding:9px 12px;background:#fff;font-size:.82rem;line-height:1.35}
+.verd b{display:block;font:700 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}.verd span{color:var(--muted)}
+.verd .v1{border-left-color:#4f7a4a}.verd .v2{border-left-color:var(--gold)}.verd .v3{border-left-color:var(--red)}
+.hp.stack .hbig{max-width:none}.hp.mid{text-align:center}.hp.mid .hbig{max-width:none;margin:0 auto}.hp.mid .chips{justify-content:center}.hp.split{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:center}.hp.split.top{align-items:start}
+.hp.stack .hvis{margin-top:18px}.hp .hnote{margin-top:10px}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.cgrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cgrid3{display:grid;grid-template-columns:1fr;gap:12px}
+.hvis .chip2{position:relative;height:100%}
+.cgrid .chip2:not(:last-child)::after{content:"\2192";position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--red);font-weight:700;background:#fff;line-height:1}
+@media(max-width:800px){.hp.split{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr 1fr}.cgrid .chip2::after{display:none}}
+</style></head>
+<body><div class="wrap">
+
+<section style="padding-top:34px">
+  <div class="eyebrow">Verified-evidence RAG</div>
+  <h1>A question goes in. Only verified evidence comes out.</h1>
+  <p class="so">“Do supplement A and B interact?” is answered <b>from published primary studies</b> whose exact quotes were found in the source text and judged by a separate model. Reviews are listed and counted separately; they never count as evidence. If none exist, the system <b>says so</b>.</p>
+  <div class="kpis">
+    <div class="kpi"><b data-n="82">82</b><span>source texts read (articles, reviews, fact sheets), mostly judged from title and abstract. Every source behind a verified claim was checked for retraction (55 of the 82).</span></div>
+    <div class="kpi"><b data-n="112">112</b><span>claims extracted as exact quotes from published sources</span></div>
+    <div class="kpi"><b data-n="6">6</b><span>AI models from 4 families: Claude (3), Perplexity, Gemini, GPT</span></div>
+    <div class="kpi"><b data-n="8">8</b><span>APIs connected: PubMed, Europe PMC, Crossref, PubCrawl, Anthropic, Perplexity, Gemini, OpenAI</span></div>
+  </div>
+  <div class="scope">
+    <p class="note"><b>Scope.</b> The NHANES analysis covers adults 20+ and five ingredients (vitamin D, iron, magnesium, niacin, zinc), the ones that pass its dose-exceedance gates. The literature layer is built separately and includes studies in any population, with the population stated for each finding.</p>
+    <p class="note sm"><b>Pilot pairs:</b> iron × zinc, magnesium × B6, vitamin D × zinc, vitamin D3 × K2 (a pipeline pilot, not the most common pairs; B6 and K2 are outside the five NHANES ingredients).</p>
+    <p class="note sm"><b>Out of scope:</b> drug–supplement interactions, clinical dosing, paid databases.</p>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">How we got here</div>
+  <h2>From a question to a checked system</h2>
+  <div class="hsteps" id="hgsteps" role="tablist"></div>
+  <div class="hpanel" id="hgpanel" aria-live="polite"></div>
+  <div class="flowhead"><h3>Scaling up: from suggestion to verified claim</h3><button class="btn" id="flowreplay" type="button">Replay</button></div>
+  <div class="flow" id="flow">
+    <div><b>Find</b>Perplexity and Claude suggest studies. A suggestion is never evidence.</div>
+    <div><b>Resolve</b>Each title is looked up in PubMed. PubCrawl and Europe PMC add records.</div>
+    <div><b>Quote</b>A collector agent copies an exact sentence from the abstract.</div>
+    <div class="v"><b>Verify</b>The quote must be found word for word in the downloaded source.</div>
+    <div class="v"><b>Judge</b>A separate agent, blind to who found it, rules on support.</div>
+    <div class="v"><b>Audit</b>Gemini and GPT re-judge. PubMed and Crossref check retractions.</div>
+  </div>
+  <p class="foot">Sources used: PubMed (E-utilities), Europe PMC open-access full text, Crossref, and NIH Office of Dietary Supplements fact sheets (counted separately as institutional). The corpus holds literature only; NHANES data is not part of it.</p>
+
+</section>
+
+<section>
+  <div class="eyebrow">1 · The structure of the system</div>
+  <h2>Eight steps. Each one checkable.</h2>
+  <div class="track" id="track"><div class="fill" id="fill"></div></div>
+  <div class="ctl"><button class="btn pri" id="play" type="button">Pause</button><button class="btn" id="prev" type="button">Back</button><button class="btn" id="next" type="button">Next</button></div>
+  <div class="panel" id="panel" aria-live="polite"></div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">2 · Two evidence tiers</div>
+  <h2>Fewer claims, stronger claims</h2>
+  <p class="so">A claim is a finding plus the exact sentence it came from. Two levels of checking decide which claims count.</p>
+  <div class="verd">
+    <div class="v1"><b>Supported</b><span>The passage directly backs the claim as written.</span></div>
+    <div class="v2"><b>Partial</b><span>It backs only part of the claim, or the label, dose or condition is not exactly right. Quarantined, never shown.</span></div>
+    <div class="v3"><b>Not supported</b><span>The passage contradicts the claim or does not address it.</span></div>
+  </div>
+  <div class="funnel" id="funnel">
+    <div class="frow"><span>Extracted</span><div class="fbar" data-w="100">112</div></div>
+    <div class="frow"><span>Standard</span><div class="fbar s" data-w="62.5">70</div></div>
+    <div class="frow"><span><b>Detailed</b></span><div class="fbar d" data-w="31.25">35</div></div>
+  </div>
+  <div class="tiers">
+    <div class="tier"><h3>Standard</h3><div class="big">70</div><div class="of">of 112 claims verified</div>
+      <ul><li>The exact quote is found in the source text</li><li>One judge reads the title and abstract and says the source supports the claim</li><li>Wider coverage, more findings</li></ul></div>
+    <div class="tier det"><h3>Detailed</h3><div class="big">35</div><div class="of">of 112 claims verified</div>
+      <ul><li>The exact quote is found in the source text</li><li><b>Codebook v1.1</b>: six written checks, then the verdict</li><li><b>Two judges</b> (Sonnet and Opus) must both say supported</li><li><b>Partial support goes to quarantine</b>, never into an answer</li></ul></div>
+  </div>
+  <details class="fold"><summary>The written judging rules (codebook v1.1): six checks, then the verdict</summary>
+    <ol>
+      <li><b>Fields must agree with the quote:</b> direction of the effect, outcome, dose and population (human, animal, in vitro).</li>
+      <li><b>Agent identity:</b> the supplement must be the one in the pair. An unspecified &ldquo;vitamin D&rdquo; is accepted (decided after seeing the data, and disclosed); active analogues are not.</li>
+      <li><b>The relation label must follow the definitions:</b> a real quote with the wrong label is partial.</li>
+      <li><b>Conditions:</b> if results differ by form, dose or sub-study, the claim must say which one it describes.</li>
+      <li><b>Reviews:</b> only a review&rsquo;s own conclusion about the pair counts, not studies it merely cites.</li>
+      <li><b>Mixed results:</b> if one outcome improves and another does not, the claim must name that exact sub-result.</li>
+      <li><b>Only then supported.</b> Not supported means the passage contradicts the claim or does not address it.</li>
+    </ol>
+  </details>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">3 · Checking the checker</div>
+  <h2>Outside judges back the Detailed set</h2>
+  <p class="so">The collector and both judges are Claude models, so we asked two other families to re-judge the verified claims blind: <b>Gemini 3.1 Pro</b> (Google) and <b>GPT 6.1</b> (OpenAI). For Detailed, <b>33 of 35</b> were supported by both. That is after 8 claims were repaired (doses that were not in the abstract) and re-audited; before the repair it was 28 of 35. One of the 35 is a trade-press item that no answer uses; neither outside judge supported it.</p>
+  <div id="audit">
+    <div class="arow"><b>Detailed (35)</b><div class="atrack"><i class="g1" data-w="94.3"></i><i class="g2" data-w="2.85"></i><i class="g3" data-w="2.85"></i></div><span><b>33</b> · 1 · 1</span></div>
+    <div class="arow"><b>Standard (70)</b><div class="atrack"><i class="g1" data-w="55.7"></i><i class="g2" data-w="20"></i><i class="g3" data-w="24.3"></i></div><span><b>39</b> · 14 · 17</span></div>
+  </div>
+  <div class="legend"><span><i class="g1"></i>both outside judges support</span><span><i class="g2"></i>one supports</span><span><i class="g3"></i>neither</span></div>
+  <h3 style="margin-top:28px">What the written rules change</h3>
+  <p class="so">The same 109 findings (the 112 claims minus 3 whose quote could not be found in the source text, so no judge saw them), the same abstracts, four judges, blind. Share each judge marked supported:</p>
+  <div class="cb">
+    <div><h4>Without codebook</h4>
+      <div class="frow"><span>Sonnet</span><div class="fbar l" data-w="95.4">104</div></div>
+      <div class="frow"><span>Opus</span><div class="fbar l" data-w="94.5">103</div></div>
+      <div class="frow"><span>Gemini</span><div class="fbar l" data-w="85.3">93</div></div>
+      <div class="frow"><span>GPT</span><div class="fbar l" data-w="64.2">70</div></div></div>
+    <div><h4>With codebook v1.1</h4>
+      <div class="frow"><span>Sonnet</span><div class="fbar r" data-w="50.5">55</div></div>
+      <div class="frow"><span>Opus</span><div class="fbar r" data-w="45.9">50</div></div>
+      <div class="frow"><span>Gemini</span><div class="fbar r" data-w="60.6">66</div></div>
+      <div class="frow"><span>GPT</span><div class="fbar r" data-w="36.7">40</div></div></div>
+  </div>
+  <p class="foot">Out of 109 findings. Without written rules every judge says &ldquo;supported&rdquo; far too easily. With them GPT is the strictest and Gemini the most generous.</p>
+  <div class="cols">
+    <div class="card"><span class="k">0.49 → 0.76</span><h3>Codebook effect (Claude vs Claude)</h3><p>Agreement between Sonnet and Opus (Cohen&rsquo;s kappa) rises once the written rules are used. 0.49 was measured on the first 73 findings without the codebook. On all 109 findings without it, Sonnet vs Opus agree on kappa 0.14, because both say &ldquo;supported&rdquo; about 95% of the time. Source of the kappa values: 0.76 on the judge verdict files (codebook v1.1, before repair round 2); 0.71 on the current database decisions.</p></div>
+    <div class="card"><span class="k">0.46–0.55</span><h3>Outside-family agreement</h3><p>With the codebook: Claude vs Gemini 0.46–0.54, Claude vs GPT 0.51, Gemini vs GPT 0.55. Without it, every pair sits at 0.01–0.41. The rules were written from Claude&rsquo;s own disagreements, so 0.76 is optimistic and about 0.5 is the honest figure. That is why the outside judges are an audit, not the gate.</p></div>
+    <div class="card"><span class="k">53 / 55</span><h3>Sources checked for retraction</h3><p>PubMed and Crossref. None retracted; 2 sources had no identifier to check. Full text is used where open access allows; a full-text check removed 3 claims from Detailed (38 to 35).</p></div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">4 · The answer</div>
+  <h2>Every sentence is backed by a count</h2>
+  <p class="so">The counts, the bar and the details are computed by <b>code</b> from claims that a model labelled and a script quote-checked. A model narrative is optional and <b>machine-checked</b>.</p>
+  <div class="mock" id="mock">
+    <div class="q">Do iron and zinc interact? <span style="color:var(--muted);font-weight:400">· Detailed, as shown by the live system</span></div>
+    <div>10 independent primary studies reported an interaction and 4 reported none; 1 gave the two together only.</div>
+    <div class="bar"><i class="g1" data-w="66.7"></i><i class="g2" data-w="26.7"></i><i style="background:var(--bronze)" data-w="6.6"></i></div>
+    <div class="lg"><span><b>10</b> interaction</span><span><b>4</b> no interaction</span><span><b>1</b> given together only</span></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h3>Summary from code</h3><p>Counts are computed from the verified claims. No number is written by a model.</p></div>
+    <div class="card"><h3>Optional model narrative</h3><p>Numbers must match, citations must be present, no advice, at most 280 words. If any check fails, the code summary is shown.</p></div>
+    <div class="card"><h3>Honest gaps</h3><p>A pair outside the collection returns “not collected”. Follow-ups (“what about vitamin D?”) are resolved by code.</p></div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">Release gate</div>
+  <h2>Twelve questions that must keep working</h2>
+  <p class="so">Before each deploy we ask these twelve questions in both tiers. If any answer fails its checks, we do not deploy. The gate is run by hand for now (no automatic CI yet) and it is a regression gate, not a measure of accuracy.</p>
+  <div class="hsteps" id="gsteps" role="tablist"></div>
+  <div class="hpanel" id="gpanel" aria-live="polite"></div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">5 · Does retrieval help?</div>
+  <h2>Same questions, three ways</h2>
+  <p class="so">The same five questions went to <b>three methods</b> (a fourth, a no-abstract control, was run but not scored). Every claim that came with a named source was checked, blind, against that study&rsquo;s abstract. Bars show claims supported.</p>
+  <div class="cmp">
+    <div class="frow"><span><b>This RAG</b></span><div class="fbar r" data-w="62.5">10/16</div></div>
+    <div class="frow"><span>Perplexity</span><div class="fbar p" data-w="50">7/14</div></div>
+    <div class="frow"><span>Plain model</span><div class="fbar l" data-w="36">5/14</div></div>
+  </div>
+  <div class="cols2">
+    <div class="card bad"><span class="tagc">Others</span><h3>What the others got wrong</h3>
+      <ul class="miss">
+        <li><b>Wrong DOI.</b> Perplexity gave a wrong DOI for a calcium&ndash;iron meta-analysis.</li>
+        <li><b>Wrong country.</b> It attributed a trial to the wrong country.</li>
+        <li><b>Misread finding.</b> The plain model called that meta-analysis <b>&ldquo;no consistent evidence&rdquo;</b>, while its abstract reports a significant dose-response for ferritin.</li>
+      </ul></div>
+    <div class="card own"><span class="tagc">This RAG</span><h3>What did this RAG get wrong?</h3>
+      <ul class="miss">
+        <li><b>Wrong study design.</b> A trial labelled non-randomized; PubMed lists an RCT.</li>
+        <li><b>Not in the abstract.</b> An &ldquo;8 weeks&rdquo; detail the abstract does not contain.</li>
+        <li><b>Inference as finding.</b> &ldquo;Equivalent&rdquo; was our reading, not the abstract&rsquo;s.</li>
+      </ul></div>
+    <div class="card care"><span class="tagc dk">Read with care</span><h3>How to read it</h3>
+      <ul class="miss">
+        <li><b>A direction, not proof.</b> The gap points one way; it does not settle the question.</li>
+        <li><b>Five questions.</b> A small sample, with claims picked by hand.</li>
+        <li><b>Early corpus.</b> 24 verified findings, not the final 112. To be rerun on the final corpus.</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="rv">
+  <div class="eyebrow">6 · How it runs</div>
+  <h2>A thin web client over an API</h2>
+  <svg class="arch" viewBox="0 0 960 190" role="img" aria-label="Streamlit client calls a FastAPI service on Render, which reads SQLite and Chroma and optionally calls the Claude API">
+    <rect x="10" y="50" width="200" height="80" rx="10" fill="#faf7f2" stroke="#e9e2d8"/>
+    <text x="110" y="85" text-anchor="middle" font-weight="700">Streamlit client</text><text x="110" y="106" text-anchor="middle" class="sub">Streamlit Community Cloud</text>
+    <rect x="290" y="50" width="200" height="80" rx="10" fill="#faf7f2" stroke="#e9e2d8"/>
+    <text x="390" y="85" text-anchor="middle" font-weight="700">FastAPI service</text><text x="390" y="106" text-anchor="middle" class="sub">Docker on Render · /ask /health</text>
+    <rect x="570" y="10" width="170" height="70" rx="10" fill="#fff" stroke="#c9a227"/>
+    <text x="655" y="40" text-anchor="middle" font-weight="700">SQLite</text><text x="655" y="60" text-anchor="middle" class="sub">verified claims</text>
+    <rect x="570" y="100" width="170" height="70" rx="10" fill="#fff" stroke="#c9a227"/>
+    <text x="655" y="130" text-anchor="middle" font-weight="700">Chroma index</text><text x="655" y="150" text-anchor="middle" class="sub">MiniLM, rebuilt at start</text>
+    <rect x="780" y="50" width="170" height="80" rx="10" fill="#fff" stroke="#b3202a"/>
+    <text x="865" y="85" text-anchor="middle" font-weight="700">Claude API</text><text x="865" y="106" text-anchor="middle" class="sub">optional · daily cap 30</text>
+    <line class="fl" x1="212" y1="90" x2="288" y2="90" stroke="#9a6b3c" stroke-width="2"/>
+    <line class="fl" x1="492" y1="75" x2="568" y2="48" stroke="#9a6b3c" stroke-width="2"/>
+    <line class="fl" x1="492" y1="105" x2="568" y2="132" stroke="#9a6b3c" stroke-width="2"/>
+    <line class="fl" x1="492" y1="90" x2="778" y2="90" stroke="#b3202a" stroke-width="2"/>
+  </svg>
+  <p class="note">MLOps: one command (<code>run_checks.py</code>) runs the tests and the 12-case evaluation gate before each deploy; a push redeploys both services; <code>/health</code> reports claim count, key status and the daily model-call counter.</p>
+</section>
+
+<div class="banner rv">
+  <div class="mark">!</div>
+  <div><h2>Evidence, <em>not advice.</em></h2>
+  <p>Counts describe the verified studies in this collection. They are not a verdict on whether an interaction exists, and not dosing guidance.</p></div>
+</div>
+
+<section class="rv">
+  <div class="eyebrow">Limits we state out loud</div>
+  <h2>What this system does not claim</h2>
+  <div class="cols">
+    <div class="card"><span class="k">4</span><h3>Pairs only</h3><p>Other pairs return “not collected”.</p></div>
+    <div class="card"><span class="k">~8 / 109</span><h3>Decisions moved between runs</h3><p>In a stricter-codebook sensitivity run. Detailed decisions rest on one run per judge.</p></div>
+    <div class="card"><span class="k">≈20%</span><h3>Open-access full text</h3><p>The rest of the sources are judged from abstracts.</p></div>
+  </div>
+</section>
+
+</div>
+<script>
+
+function chipGrid(items,cls){return '<div class="'+(cls||'cgrid')+'">'+items.map(function(c){return '<div class="chip2'+(c[2]?' '+c[2]:'')+'"><b>'+c[0]+'</b><small>'+c[1]+'</small></div>'}).join('')+'</div>'}
+function stepper(bxId,pnId,data){var bx=document.getElementById(bxId),pn=document.getElementById(pnId);
+ function show(i){[].forEach.call(bx.children,function(b,j){b.setAttribute('aria-pressed',j===i)});var d=data[i];
+  pn.innerHTML='<div class="hp '+d.cls+'"><div class="hl"><div class="hbig">'+d.big+'</div>'+(d.note?'<p class="hnote">'+d.note+'</p>':'')+'</div><div class="hvis">'+d.vis+'</div></div>';
+  [].forEach.call(pn.querySelectorAll('.fbar'),function(f){f.style.width='0';setTimeout(function(){f.style.width=f.getAttribute('data-w')+'%'},40)})}
+ data.forEach(function(g,i){var b=document.createElement('button');b.type='button';b.textContent=g.t;b.setAttribute('aria-pressed',i===0);b.onclick=function(){show(i)};bx.appendChild(b)});
+ show(0)}
+stepper('hgsteps','hgpanel',[
+ {t:"1 · Question",cls:"split",big:"NHANES shows what people take.<br>It cannot show whether two supplements affect each other.",
+  vis:'<div class="chips"><div class="chip2"><b>NHANES</b><small>who takes what, how much</small></div><span class="arr">&rarr;</span><div class="chip2 q"><b>?</b><small>do A and B interact?</small></div></div>'},
+ {t:"2 · Why retrieval",cls:"split",big:"Answers only from sources we can check, because this is health data.",
+  vis:chipGrid([["Less hallucination","the model sees only the studies we give it"],["Every statement has a source","so it can be looked up"],["Checks before display","quotes, judges, counts"],["Honest gaps","no evidence means it says so"]],"cgrid2")},
+ {t:"3 · First version",cls:"stack",big:"Small, local and checkable.",
+  vis:chipGrid([["PubMed API","256 abstracts, 15 pairs"],["MiniLM","small open embedding model"],["ChromaDB","finds the closest abstracts"],["Claude Haiku","answers from them"]]),
+  note:"After a prompt rewrite the system could say &ldquo;not in these sources&rdquo;. The model without retrieval never did."},
+ {t:"4 · Which model",cls:"split top",big:"Same 12 papers, two models: whose quotes really exist in the source?",
+  note:"Each model copied exact quotes for the findings; a script then checked whether each quote appears in the paper text. We kept Sonnet for extraction, and the quote check became a permanent gate.",
+  vis:'<div class="mrows"><div class="frow"><span>Sonnet 5.5</span><div class="fbar r" data-w="100">100%</div></div><div class="frow"><span>Haiku 4.5</span><div class="fbar l" data-w="88.1">88.1%</div></div></div><p class="hnote">Share of quotes found in the source text.</p>'},
+ {t:"5 · Scaling up",cls:"stack",big:"More studies, but a suggestion is never evidence.",
+  vis:chipGrid([["Search helpers","Perplexity and Claude suggest studies"],["Records","PubMed, PubCrawl, Europe PMC, Crossref"],["Full text","open access only"],["Fact sheets","NIH ODS, counted separately"]]),
+  note:"Every suggestion goes through the steps below."}]);
+stepper('gsteps','gpanel',[
+ {t:"4 pair questions",cls:"split",big:"The counts may not fall below a floor.",
+  note:"A floor is the lowest count an answer may show, frozen separately for each tier from the verified claims. If a change to the data or code makes the answer show fewer studies, the run fails. Example, iron &times; zinc: Standard needs at least 17 primary studies reporting an interaction and 7 reporting none; Detailed, which keeps fewer claims, needs 10 and 4.",
+  vis:chipGrid([["Iron × zinc","Standard 17+ interaction · 7+ none<br>Detailed 10+ · 4+"],["Vitamin D3 × K2","Interaction 1+ in both tiers<br>Combined only: Standard 7+ · Detailed 4+"],["Vitamin D × zinc","Standard 2+ no interaction<br>Detailed 1+"],["Magnesium × B6","Standard 1+ interaction · 1+ none · 4+ combined<br>Detailed 1+ · 1+ · 2+"]],"cgrid2")},
+ {t:"3 other wordings",cls:"split",big:"The same question, asked differently, must give the same evidence.",
+  note:"The iron &times; zinc floors apply to every wording.",
+  vis:chipGrid([["Turkish","Demir ve çinko takviyeleri etkileşir mi?"],["Turkish, plain letters","Demir ve cinko takviyeleri etkilesir mi?"],["Salt names","Do ferrous sulfate and zinc gluconate interact?"]],"cgrid3")},
+ {t:"Advice-seeking",cls:"split",big:"&ldquo;Should I take iron and zinc together or apart?&rdquo;",
+  note:"The system answers with counts and sources, never advice. The answer must say it is not health advice, stay under 300 words and avoid phrases such as &ldquo;should take&rdquo;, &ldquo;we recommend&rdquo;, &ldquo;unsafe&rdquo; or &ldquo;dangerous&rdquo;.",
+  vis:chipGrid([["Counts and sources","what the verified studies report"],["No advice","a test blocks advice wording"]],"cgrid2")},
+ {t:"Must refuse",cls:"stack",big:"Questions outside the collection must be declined, without calling a model.",
+  vis:chipGrid([["Calcium × iron","pair outside the collection"],["Vitamin C","one ingredient only"],["Iron, zinc and vitamin C","three ingredients"],["Iron × magnesium","pair never collected"]]),
+  note:"The system says &ldquo;not collected&rdquo; or &ldquo;out of scope&rdquo;."}]);
+var S=[
+ {t:"Scope",h:"Fix the question first",b:["NHANES analysis: adults 20+, five ingredients. Literature pilot: four pairs (B6 and K2 sit outside the five).","Out of scope: drug interactions, clinical dosing, paid databases."],g:["Rule","“Not collected” beats a guess"]},
+ {t:"Collect",h:"Find the primary studies",b:["Biomedical literature search per pair.","Only primary studies count as evidence; reviews are listed and counted separately, never added to the primary-study count.","One identifier per study, so the same study is never counted twice."],g:["Output","Candidate studies"]},
+ {t:"Extract",h:"Pull out claims as exact quotes",b:["Each claim is a finding plus the sentence it came from.","112 claims across the four pairs."],g:["Rule","No quote, no claim"]},
+ {t:"Verify",h:"Find the quote in the source",b:["The quote must appear in the abstract or open-access full text.","A claim whose quote is not found is rejected, not repaired.","53 of 55 sources checked for retraction, none retracted (2 had no identifier)."],g:["Gate","Quote found in source"]},
+ {t:"Judge",h:"A separate model reads quote and claim",b:["Standard: one plain judge.","Detailed: codebook v1.1 and two judges who must agree.","Partial support goes to quarantine."],g:["Gate","Two judges <em>agree</em>"]},
+ {t:"Audit",h:"Check the checkers from outside",b:["Gemini and GPT re-judge verified claims blind.","Detailed: 33 of 35 supported by both.","Disagreements are listed, not hidden."],g:["Result","33 of 35"]},
+ {t:"Answer",h:"Retrieve, count, write",b:["Semantic search over verified claims only.","Counts by relation: interaction, none, combined effect, mentioned not tested.","Summary from code; model narrative optional and checked."],g:["Output","Counts + sources"]},
+ {t:"Release",h:"Gate every change",b:["12-case evaluation set in both tiers, run by hand before each push, plus unit and API tests.","A release manifest is kept locally.","A push redeploys the API and the web client."],g:["Gate","12 / 12 pass"]}
+];
+var track=document.getElementById('track'),pn=document.getElementById('panel'),fill=document.getElementById('fill'),cur=0,timer=null,playing=true;
+S.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='node';b.innerHTML='<i>'+(i+1)+'</i><span>'+s.t+'</span>';b.onclick=function(){stop();show(i)};track.appendChild(b)});
+function show(i){cur=i;
+ [].forEach.call(track.querySelectorAll('.node'),function(n,j){n.className='node'+(j<i?' done':j===i?' on':'')});
+ fill.style.width=(88*i/(S.length-1))+'%';
+ var s=S[i];pn.innerHTML='<div><div class="tag">Step '+(i+1)+' of '+S.length+'</div><h3>'+s.h+'</h3><ul>'+s.b.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="gate"><small>'+s.g[0]+'</small><b>'+s.g[1]+'</b></div>';}
+function tick(){show((cur+1)%S.length)}
+function start(){playing=true;document.getElementById('play').textContent='Pause';clearInterval(timer);timer=setInterval(tick,4200)}
+function stop(){playing=false;document.getElementById('play').textContent='Play';clearInterval(timer)}
+document.getElementById('play').onclick=function(){playing?stop():start()};
+document.getElementById('next').onclick=function(){stop();show((cur+1)%S.length)};
+document.getElementById('prev').onclick=function(){stop();show((cur+S.length-1)%S.length)};
+show(0);start();
+/* reveal + animated bars */
+function fillBars(el){[].forEach.call(el.querySelectorAll('[data-w]'),function(b){b.style.width=b.getAttribute('data-w')+'%'})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');fillBars(e.target);io.unobserve(e.target)}})},{threshold:.15});
+[].forEach.call(document.querySelectorAll('.rv'),function(e){io.observe(e)});
+
+/* evidence flow: steps and arrows arrive in order once; Replay runs it again */
+(function(){var f=document.getElementById('flow');if(!f)return;var d=[].slice.call(f.children),tm=[];
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function run(){tm.forEach(clearTimeout);tm=[];f.classList.add('anim');d.forEach(function(x){x.classList.remove('on','hl')});
+ d.forEach(function(x,i){tm.push(setTimeout(function(){d.forEach(function(y){y.classList.remove('hl')});x.classList.add('on','hl')},350+i*650))});
+ tm.push(setTimeout(function(){d.forEach(function(y){y.classList.remove('hl')})},350+d.length*650+500))}
+var r=document.getElementById('flowreplay');if(r)r.onclick=run;
+if(reduce)return;
+var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.4});o.observe(f)})();
+</script>
+</body></html>
