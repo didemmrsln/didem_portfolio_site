@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dose of Reality Chatbot Flow</title>
+<style>
+  :root{
+    --bg:#141414; --card:#141312; --line:#262220; --text:#EDE8E1; --muted:#A8A096; --dim:#8E867E;
+    --verm:#C8442C; --bronze:#B8976C; --blue:#7A8A94; --green:#8A9A7B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 20px 56px}
+  .eyebrow{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze)}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(26px,4vw,38px);margin:10px 0 6px;letter-spacing:-.01em}
+  h2{font-family:Georgia,serif;font-weight:400}
+  .sub{color:var(--muted);max-width:780px;margin:0 0 28px;font-size:15px}
+  .kind{display:inline-block;margin-left:6px;font:9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;padding:3px 5px;border-radius:2px;vertical-align:middle;border:1px solid}
+  .k-code{color:var(--green);border-color:#3b4635}
+  .k-llm{color:var(--verm);border-color:#5a2c22}
+  .k-rule{color:var(--blue);border-color:#38424a}
+  .k-ui{color:var(--bronze);border-color:#4a4034}
+
+  /* roadmap-style timeline of accordions */
+  .tl{position:relative;margin:0 0 26px;padding-left:44px}
+  .tl::before{content:"";position:absolute;left:15px;top:18px;bottom:18px;width:1px;background:var(--line)}
+  details.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:2px;margin-bottom:12px}
+  details.stage[open]{border-color:#4a2a22}
+  details.stage > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr 20px;gap:12px;align-items:center;padding:14px 16px}
+  details.stage > summary::-webkit-details-marker{display:none}
+  details.stage > summary:focus-visible{outline:1px solid var(--verm);outline-offset:-1px}
+  .badge{position:absolute;left:-44px;top:12px;width:31px;height:31px;border-radius:50%;border:1px solid var(--bronze);background:var(--bg);color:var(--bronze);display:grid;place-items:center;font:12px/1 ui-monospace,Menlo,monospace}
+  details.stage[open] .badge{background:var(--bronze);color:#141414}
+  .sum-t{font-family:Georgia,serif;font-size:19px;color:var(--text)}
+  .sum-d{font-size:13px;color:var(--dim);margin-top:2px}
+  .chev{width:10px;height:10px;border-right:1.5px solid var(--bronze);border-bottom:1.5px solid var(--bronze);transform:rotate(45deg);transition:transform .15s;justify-self:center;margin-top:-4px}
+  details.stage[open] .chev{transform:rotate(-135deg);margin-top:4px}
+  .body{padding:2px 16px 18px;border-top:1px solid var(--line)}
+  .body .lead{color:var(--muted);font-size:13.5px;margin:14px 0 14px;max-width:780px}
+
+  .arch{display:grid;grid-template-columns:1fr 24px 1.2fr 24px 1.35fr 24px 1.25fr;align-items:center;gap:0}
+  .node{background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:12px 12px 13px;height:100%}
+  .node b{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+  .node span.d{font-size:12.5px;color:var(--dim);display:block}
+  .node.opt{border-style:dashed;border-color:#5a2c22}
+  .arr{text-align:center;color:var(--bronze);font:16px/1 ui-monospace,Menlo,monospace}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .ship{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch}
+  .ship .node{position:relative;margin-right:18px}
+  .ship .node:last-child{margin-right:0}
+  .ship .node::after{content:"→";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:var(--bronze);font:14px ui-monospace,Menlo,monospace}
+  .ship .node:last-child::after{content:""}
+  .order{margin-top:14px;font-size:12.5px;color:var(--dim)}
+  .order b{color:var(--muted);font-weight:500}
+
+  .steps{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;max-width:780px}
+  .step{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:0 0 14px;position:relative}
+  .step:last-child{padding-bottom:0}
+  .step:not(:last-child)::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:1px;background:var(--line)}
+  .dot{width:21px;height:21px;border-radius:50%;border:1px solid var(--bronze);color:var(--bronze);display:grid;place-items:center;font:11px/1 ui-monospace,Menlo,monospace;background:var(--bg)}
+  .step.end .dot{background:var(--bronze);color:#141414}
+  .st{font-size:14px;color:var(--text)}
+  .sd{font-size:12.5px;color:var(--dim);margin-top:1px}
+
+  /* limits and honesty: short, always visible */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .lane{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:16px 16px 18px}
+  .lane h2{margin:0 0 2px;font-size:20px}
+  .lane .tag{font:10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--bronze)}
+  .lane p.d{margin:6px 0 14px;color:var(--dim);font-size:12.5px}
+  .lane .steps{margin-top:0}
+
+  .road{margin-top:26px}
+  .road h2{margin:6px 0 4px;font-size:26px}
+  .road .lead{color:var(--muted);font-size:14px;margin:0 0 22px;max-width:780px}
+  .track{display:grid;grid-template-columns:1.15fr 1.15fr 1fr .9fr;gap:0;position:relative}
+  .phase{position:relative;padding:0 16px 0 0}
+  .pin{display:flex;align-items:center;gap:8px;position:relative;height:22px;margin-bottom:14px}
+  .pin::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+  .phase.now .pin::before{background:var(--verm)}
+  .phase.apart .pin::before{background:none;border-top:1px dashed var(--green);height:0}
+  .pdot{position:relative;width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--bronze);flex:none}
+  .now .pdot{background:var(--verm);border-color:var(--verm)}
+  .next .pdot{border-color:var(--bronze)} .later .pdot{border-color:var(--blue)} .apart .pdot{border-color:var(--green)}
+  .pname{white-space:nowrap;position:relative;background:var(--bg);padding:0 8px 0 2px;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+  .chip{white-space:nowrap;position:relative;background:var(--bg);padding:0 6px;margin-left:auto;margin-right:18px;font:9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+  .c-run{color:var(--verm)} .c-plan{color:var(--bronze)} .c-idea{color:var(--blue)} .c-sep{color:var(--green)}
+  .phase ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .phase li{font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:2px;padding:10px 12px}
+  .phase.now li{border-left:2px solid var(--verm)}
+  .phase.next li{border-left:2px solid var(--bronze)} .phase.later li{border-left:2px solid var(--blue)}
+  .phase.apart li{border-left:2px dashed var(--green)}
+  .phase li b{color:var(--text);font-weight:500}
+  .foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font:11px/1.6 ui-monospace,Menlo,monospace;color:#736B63}
+
+  @media (max-width:980px){.track{grid-template-columns:1fr 1fr;row-gap:26px}}
+  @media (max-width:900px){
+    .arch{grid-template-columns:1fr}
+    .arch .arr{transform:rotate(90deg);padding:4px 0}
+    .ship{grid-template-columns:1fr}
+    .ship .node{margin:0 0 20px}
+    .ship .node:last-child{margin-bottom:0}
+    .ship .node::after{content:"↓";right:auto;left:50%;top:auto;bottom:-19px;transform:translateX(-50%)}
+    .ship .node:last-child::after{content:""}
+  }
+  @media (max-width:760px){.pair{grid-template-columns:1fr}.tl{padding-left:38px}.badge{left:-38px;width:28px;height:28px}.tl::before{left:13px}}
+  @media (max-width:560px){.track{grid-template-columns:1fr}.phase{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Dose of Reality · Part 3</div>
+  <h1>From a RAG to a live chatbot</h1>
+  <p class="sub">We have a verified library. Now we need answers. A first, honest version: four supplement pairs, example questions and a box for your own, with every answer coming from that library. Open each stage to see how it is built.</p>
+
+  <div class="tl">
+    <details class="stage" open>
+      <summary><div><span class="badge">1</span><div class="sum-t">System setup</div><div class="sum-d">A page, an API and a library, each doing one job.</div></div><span class="chev"></span></summary>
+      <div class="body">
+        <p class="lead">The page does very little. The API does the work. The verified library and its vector index sit inside the API's container, and a language model is called only for an optional plain-words version.</p>
+        <div class="arch">
+          <div class="node"><b>You</b><span class="d">In a browser or on a phone. English or Turkish.</span></div>
+          <div class="arr">→</div>
+          <div class="node"><b>Streamlit page<span class="kind k-ui">UI</span></b><span class="d">Language, example questions, your own question, the answer view and a monitor view. Hosted on Streamlit Cloud. Wakes the API as soon as it opens.</span></div>
+          <div class="arr">→</div>
+          <div class="node"><b>API<span class="kind k-code">CODE</span></b><span class="d">FastAPI in a Docker container on Render. Scope check, evidence selection, counting. Endpoints for a health check, usage totals and the question itself.</span></div>
+          <div class="arr">→</div>
+          <div class="stack">
+            <div class="node"><b>Verified library<span class="kind k-code">DATA</span></b><span class="d">A SQLite database of verified claims plus a vector index of those claims, built into the container.</span></div>
+            <div class="node opt"><b>Language model<span class="kind k-llm">LLM</span></b><span class="d">Optional. Only for the plain-words version, capped at 30 a day, with a guard on its output.</span></div>
+          </div>
+        </div>
+        <p class="order"><b>Built in this order:</b> the page first, running on its own on top of the answer code. Then the API, the container and the host, and finally the page was pointed at the API.</p>
+      </div>
+    </details>
+
+    <details class="stage">
+      <summary><div><span class="badge">2</span><div class="sum-t">MLOps</div><div class="sum-d">From a laptop to a live page, without making the database public.</div></div><span class="chev"></span></summary>
+      <div class="body">
+        <p class="lead">The live database stays out of public view, so shipping goes through a private repository, and a public showcase holds only code.</p>
+        <div class="ship">
+          <div class="node"><b>Working repository</b><span class="d">Where code, rules and tests are written.</span></div>
+          <div class="node"><b>Preparation script</b><span class="d">Copies only what the live service needs.</span></div>
+          <div class="node"><b>Private deploy repository</b><span class="d">Holds the live database. Never public.</span></div>
+          <div class="node"><b>Two hosts rebuild</b><span class="d">Render builds the API container. Streamlit Cloud runs the page.</span></div>
+          <div class="node"><b>Live and watched</b><span class="d">Health check, usage totals, a temporary log and a monitor view.</span></div>
+        </div>
+        <p class="order"><b>Before a release,</b> the checks run by hand; automated tests on every push are on the roadmap. <b>Outside the live service,</b> a daily and a weekly job run on my own machine to collect candidate studies. <b>For everyone else,</b> a public showcase repository holds code and docs only, with a synthetic demo database, so the whole flow runs locally without real data.</p>
+      </div>
+    </details>
+
+    <details class="stage">
+      <summary><div><span class="badge">3</span><div class="sum-t">How it answers</div><div class="sum-d">Five steps from your question to a sourced answer.</div></div><span class="chev"></span></summary>
+      <div class="body">
+        <p class="lead">Pick an example or type your own, in English or Turkish.</p>
+        <ol class="steps">
+          <li class="step"><div class="dot">1</div><div><div class="st">Scope check<span class="kind k-code">CODE</span></div><div class="sd">Exactly two ingredients the library knows, or it stops: "out of scope". A short follow-up naming one new ingredient becomes a new pair, by code.</div></div></li>
+          <li class="step"><div class="dot">2</div><div><div class="st">Find the evidence<span class="kind k-rule">RULES</span></div><div class="sd">A balanced set: studies that reported an interaction, no interaction, or a combined effect. At most two claims per study, at most 16 in total.</div></div></li>
+          <li class="step"><div class="dot">3</div><div><div class="st">Count it<span class="kind k-code">CODE</span></div><div class="sd">"N primary studies and M reviews reported…", with sources. No number is written by a model.</div></div></li>
+          <li class="step"><div class="dot">4</div><div><div class="st">Optional plain-words version<span class="kind k-llm">LLM</span></div><div class="sd">A model rephrases the evidence, using only that evidence. A guard checks its numbers and source tags; on any mismatch the code-written answer is shown instead.</div></div></li>
+          <li class="step end"><div class="dot">✓</div><div><div class="st">Answer, or an honest "not found"</div><div class="sd">Sources attached. If nothing verified covers the question, it says so.</div></div></li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="pair">
+    <section class="lane">
+      <div class="tag">4 · limits</div>
+      <h2>What to expect</h2>
+      <p class="d">Small, free-tier, stated plainly.</p>
+      <ol class="steps">
+        <li class="step"><div class="dot">1</div><div><div class="st">The API sleeps when idle</div><div class="sd">The first request after a break takes from about twenty seconds to a minute.</div></div></li>
+        <li class="step"><div class="dot">2</div><div><div class="st">30 plain-words versions a day</div><div class="sd">Across all visitors, up to two model calls each. Counter in memory, reset on restart, no per-visitor limit. When it runs out, the summary and sources still appear.</div></div></li>
+        <li class="step end"><div class="dot">3</div><div><div class="st">A temporary log</div><div class="sd">Question, language, evidence shown and answer. No IP address, no user ID. Lost on restart.</div></div></li>
+      </ol>
+    </section>
+    <section class="lane">
+      <div class="tag">5 · honesty</div>
+      <h2>What it will not do</h2>
+      <p class="d">Built in, not promised.</p>
+      <ol class="steps">
+        <li class="step"><div class="dot">1</div><div><div class="st">No open web, no memory of its own</div><div class="sd">The model never sees anything but the selected evidence.</div></div></li>
+        <li class="step"><div class="dot">2</div><div><div class="st">No questions outside the library</div><div class="sd">Unknown ingredients or pairs get "out of scope", not a guess.</div></div></li>
+        <li class="step end"><div class="dot">3</div><div><div class="st">No advice</div><div class="sd">A source lookup that reports what verified studies say. Not health advice.</div></div></li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="road">
+    <div class="eyebrow">Roadmap</div>
+    <h2>Where it goes next</h2>
+    <p class="lead">One road for the library and the chatbot: more verified sources first, new kinds of questions after. The first stage of automation already runs.</p>
+    <div class="track">
+      <div class="phase now">
+        <div class="pin"><span class="pdot"></span><span class="pname">Now</span><span class="chip c-run">running</span></div>
+        <ul>
+          <li><b>First version live.</b> Four supplement pairs, example questions, your own question checked by code.</li>
+          <li><b>Daily PubMed scan.</b> New candidate studies, duplicates removed, retraction and open-access checks, parked in staging.</li>
+          <li><b>Weekly sample</b> of candidates for me to check by hand.</li>
+          <li><b>Plain-words version.</b> Optional, capped, guarded.</li>
+        </ul>
+      </div>
+      <div class="phase next">
+        <div class="pin"><span class="pdot"></span><span class="pname">Next</span><span class="chip c-plan">planned</span></div>
+        <ul>
+          <li><b>Weekly claim extraction.</b> Exact-quote checks and two model judges.</li>
+          <li><b>Labelled batches.</b> Passed claims go live in batches that can be rolled back, with a monthly human audit.</li>
+          <li><b>A friendlier page.</b> Clearer on mobile, a short "how this works" note beside each answer.</li>
+          <li><b>Automated tests</b> on every push.</li>
+        </ul>
+      </div>
+      <div class="phase later">
+        <div class="pin"><span class="pdot"></span><span class="pname">Later</span><span class="chip c-idea">exploring</span></div>
+        <ul>
+          <li><b>More pairs, more sources.</b> A visible count of what stands behind each answer.</li>
+          <li><b>Other question families.</b> Supplements and foods, supplements and time of day.</li>
+          <li><b>A mobile app</b> to look up a newly added supplement.</li>
+        </ul>
+      </div>
+      <div class="phase apart">
+        <div class="pin"><span class="pdot"></span><span class="pname">Separate</span><span class="chip c-sep">own library</span></div>
+        <ul>
+          <li><b>Supplements and medicines.</b> Closest to medical advice, so its own verified library, stricter limits and a clear pointer to a pharmacist or doctor.</li>
+          <li><b>Always:</b> answers only from verified sources. A source lookup, not a recommendation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Faithfulness to sources, not scientific truth. Population-level literature mapping, not health advice.</div>
+</div>
+<script>
+(function(){
+  function h(){ return Math.ceil(document.documentElement.getBoundingClientRect().height); }
+  function send(){ try{ parent.postMessage({type:"chatbot-flow-height",height:h()},"*"); }catch(e){} }
+  window.addEventListener("load",send);
+  window.addEventListener("resize",send);
+  document.querySelectorAll("details").forEach(function(d){ d.addEventListener("toggle",function(){ setTimeout(send,30); }); });
+  if(window.ResizeObserver){ new ResizeObserver(send).observe(document.body); }
+  setTimeout(send,300);
+})();
+</script>
+</body>
+</html>
